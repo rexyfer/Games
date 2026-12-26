@@ -76,6 +76,9 @@ h1{
    di folder game tersebut.
    ===================================================== */
 const GAME = ['worldpoly', 'catur', 'domino'];
+/* Logo yang diturunkan sedikit supaya alasnya sejajar dengan Worldpoly (dalam persen).
+   Angka lebih besar = lebih turun. */
+const TURUN = { catur: 5.5, domino: 6.4 };
 
 const KUNCI = 'rexyfer-games';
 let simpanan = {};
@@ -92,7 +95,10 @@ function buatKartu(folder) {
   const a = document.createElement('a');
   a.className = 'slot';
   a.href = folder + '/';
-  a.innerHTML = '<span class="logo"><img class="muka kosong" alt=""></span><span class="nama"></span>';
+  /* Logo yang diturunkan diberi salinan di belakangnya, supaya sisi atas tetap terisi warna latar logo */
+  const turun = TURUN[folder] || 0;
+  a.innerHTML = '<span class="logo">' + (turun ? '<img class="kosong" alt="">' : '') + '<img class="muka kosong" alt=""></span><span class="nama"></span>';
+  if (turun) a.querySelector('.muka').style.transform = 'translateY(' + turun + '%)';
   a.querySelectorAll('img').forEach(img => {
     img.onload = () => { img.classList.remove('kosong'); img.parentNode.classList.remove('tanpa'); warnai(folder, img); };
     img.onerror = () => { img.classList.add('kosong'); img.parentNode.classList.add('tanpa'); };
