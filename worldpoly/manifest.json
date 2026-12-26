@@ -1,0 +1,31 @@
+{
+ "id": "./",
+ "name": "WORLDPOLY",
+ "short_name": "WORLDPOLY",
+ "description": "Permainan papan keluarga keliling dunia",
+ "lang": "id",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#139ad6",
+ "theme_color": "#139ad6",
+ "icons": [
+  {
+   "src": "ikon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
