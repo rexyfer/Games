@@ -1,0 +1,9 @@
+{
+  "name": "Domino",
+  "short_name": "Domino",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1c080b",
+  "theme_color": "#8f1f2b",
+  "icons": [{ "src": "domino-icon.png", "sizes": "512x512", "type": "image/png" }]
+}
