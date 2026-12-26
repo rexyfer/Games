@@ -22,17 +22,14 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;
   -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;
 }
-
 /* Judul */
 h1{
   font-weight:600;text-align:center;
   font-size:clamp(32px,calc(var(--lebar) * .108),64px);line-height:1.15;letter-spacing:-.015em;white-space:nowrap;
   user-select:none;-webkit-user-select:none;
 }
-
 /* Tulisan kecil di bawah judul */
 .slogan{text-align:center;font-size:clamp(15px,calc(var(--lebar) * .036),21px);line-height:1.3;color:#9b9ba3;margin:6px 0 26px}
-
 /* Rak game: selalu tiga ke samping */
 .daftar{width:var(--lebar);margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .slot{
@@ -55,10 +52,8 @@ h1{
 .segera:active{transform:none}
 .segera .logo{background:#111113}
 .segera .nama{font-weight:500}
-
 /* Layar pembuka saat game ditekan */
 .buka{position:fixed;z-index:9;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;background:var(--warna,#139ad6);will-change:transform,border-radius}
-
 @media (min-width:700px){
   .slogan{margin:8px 0 36px}
   .daftar{gap:20px}
@@ -72,22 +67,20 @@ h1{
 <h1>PlayTogether</h1>
 <p class="slogan">One table. Endless fun.</p>
 <main class="daftar" id="daftar"></main>
-
 <script>
 /* =====================================================
    DAFTAR GAME
    Menambah game baru: tulis nama foldernya di sini.
-   Contoh:  const GAME = ['worldpoly', 'catur', 'game-baru'];
-   Nama dan logo dibaca otomatis dari file
-   manifest dan logo di folder game tersebut.
+   Contoh: const GAME = ['worldpoly', 'catur', 'game-baru'];
+   Nama dan logo dibaca otomatis dari file manifest dan logo
+   di folder game tersebut.
    ===================================================== */
-const GAME = ['worldpoly', 'catur'];
+const GAME = ['worldpoly', 'catur', 'domino'];
 
 const KUNCI = 'rexyfer-games';
 let simpanan = {};
 try { simpanan = JSON.parse(localStorage.getItem(KUNCI)) || {}; } catch (e) {}
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(simpanan)); } catch (e) {} };
-
 /* Nama game: hanya huruf awal tiap kata yang besar */
 const rapikan = n => n.replace(/[-_]+/g, ' ').toLowerCase().replace(/(^|\s)\S/g, h => h.toUpperCase());
 const terbaru = (url, method) => fetch(url, { cache: 'no-cache', method: method || 'GET' });
@@ -95,7 +88,6 @@ const kartu = {};
 
 /* ---------- Tampilan ---------- */
 const daftar = document.getElementById('daftar');
-
 function buatKartu(folder) {
   const a = document.createElement('a');
   a.className = 'slot';
@@ -110,7 +102,6 @@ function buatKartu(folder) {
   kartu[folder] = a;
   isiKartu(folder, simpanan[folder] || {});
 }
-
 function isiKartu(folder, d) {
   const a = kartu[folder], src = d.ikon;
   a.querySelector('.nama').textContent = rapikan(d.nama || folder);
@@ -120,7 +111,6 @@ function isiKartu(folder, d) {
   if (!src) { a.querySelector('.logo').classList.toggle('tanpa', !!d.dicek); return; }
   a.querySelectorAll('img').forEach(img => { if (img.getAttribute('src') !== src) img.src = src; });
 }
-
 /* Warna panel nama: diambil dari warna latar logo, lalu dibuat lebih muda */
 function warnai(folder, img) {
   try {
@@ -235,11 +225,8 @@ async function periksaGame(folder) {
     } catch (e) {}
   }
   d.dicek = 1;
-  if (JSON.stringify(d) !== JSON.stringify(simpanan[folder])) {
-    simpanan[folder] = d; simpan(); isiKartu(folder, d);
-  }
+  if (JSON.stringify(d) !== JSON.stringify(simpanan[folder])) { simpanan[folder] = d; simpan(); isiKartu(folder, d); }
 }
-
 /* Halaman ini juga memuat ulang dirinya kalau index.html diganti */
 const alamat = location.pathname;
 const isiSekarang = fetch(alamat, { cache: 'force-cache' }).then(r => r.ok ? r.text() : null).catch(() => null);
@@ -253,7 +240,6 @@ async function periksaHalaman() {
     location.reload();
   } catch (e) {}
 }
-
 let terakhir = 0;
 function periksa() {
   if (document.hidden || Date.now() - terakhir < 3000) return;
