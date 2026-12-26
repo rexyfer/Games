@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Domino">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c080b">
+<link rel="apple-touch-icon" href="domino-icon.png">
+<link rel="icon" href="domino-icon.png">
+<title>Domino</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:#1c080b;color:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body{touch-action:manipulation}
+section{min-height:100dvh;padding:max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+h1,h2{font-weight:600;letter-spacing:-.02em;margin:0}
+h1{font-size:28px}h2{font-size:26px}
+p{color:#cdb3ac;line-height:1.5;margin:0}
+a{color:#cdb3ac;text-decoration:none;font-size:15px;display:inline-flex;align-items:center;min-height:44px}
+button,input{font:inherit;border-radius:14px;border:0;padding:12px 20px;min-height:48px}
+button{background:#f4f1ea;color:#111;font-weight:600}
+button.alt{background:#4a1c25;color:#f4f1ea}
+button:disabled{opacity:.35}
+input{background:#32121a;color:#fff;border:1px solid #6b3039;width:100%;font-size:18px;-webkit-user-select:text;user-select:text}
+.center{max-width:396px;margin:0 auto;display:grid;gap:14px;align-content:center}
+.logo{display:flex;gap:10px;margin-bottom:8px;--u:34px}
+.st{font-size:14px;color:#cdb3ac;display:flex;align-items:center;gap:8px}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:#e0a03a;flex:none}
+.st.ok::before{background:#4cc27a}.st.bad::before{background:#e5604d}
+/* kartu: --u = sisi pendek */
+.tile{background:#f6f1e4;border-radius:calc(var(--u)*.16);display:flex;flex-direction:column;width:var(--u);height:calc(var(--u)*2);padding:0;min-height:0;box-shadow:0 calc(var(--u)*.05) 0 #b9b09a;flex:none;position:relative}
+.tile.h{flex-direction:row;width:calc(var(--u)*2);height:var(--u)}
+.half{flex:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:calc(var(--u)*.13);place-items:center}
+.tile .half+.half{border-top:max(1px,calc(var(--u)*.03)) solid #c4baa3}
+.tile.h .half+.half{border-top:0;border-left:max(1px,calc(var(--u)*.03)) solid #c4baa3}
+.dot{width:calc(var(--u)*.17);height:calc(var(--u)*.17);border-radius:50%;background:#19191b}
+/* lobi */
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.lob{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:36px;max-width:980px;margin:28px auto 0}
+#qr{background:#fff;padding:14px;border-radius:18px;width:228px;height:228px;margin-bottom:16px}
+#qr img,#qr canvas{width:200px!important;height:200px!important}
+.code{font-size:42px;font-weight:700;letter-spacing:.14em}
+.set{display:grid;gap:10px;margin-bottom:22px}
+.seg{display:flex;background:#32121a;border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;background:none;color:#cdb3ac;padding:8px 6px;min-height:44px;border-radius:11px}
+.seg button.on{background:#f4f1ea;color:#111}
+.lseat{display:flex;align-items:center;gap:12px;background:#32121a;border-radius:14px;padding:6px 8px 6px 16px;min-height:60px;margin-bottom:8px;border:2px solid transparent}
+.lseat.pick{border-color:#f4c95d}
+.lseat>div{flex:1;min-width:0}.lseat b,.seat b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lseat small{color:#cdb3ac}
+@media(max-width:700px){.lob{grid-template-columns:1fr}}
+/* meja */
+#game{height:100dvh;display:flex;flex-direction:column;gap:12px}
+#seats{display:flex;gap:10px}
+.seat{flex:1;min-width:0;background:#32121a;border-radius:16px;padding:10px 14px;border:2px solid transparent}
+.seat.turn{border-color:#f4c95d}
+.seat .r{display:flex;justify-content:space-between;gap:8px}
+.seat .pt{font-weight:700;font-variant-numeric:tabular-nums}
+.backs{display:flex;gap:4px;height:20px;margin-top:8px}
+.backs i{width:10px;height:20px;border-radius:3px;background:#f6f1e4}
+.seat small{color:#cdb3ac;display:block;min-height:18px}
+.seat button{font-size:14px;padding:6px 10px;min-height:44px;margin-top:6px}
+#felt{flex:1;min-height:0;position:relative;border-radius:24px;background:radial-gradient(ellipse at center,#9a2430,#5a0f1a);overflow:hidden}
+#chain{position:absolute;left:50%;top:50%;transition:transform .3s}
+#chain .tile{position:absolute}
+#chain .new{outline:calc(var(--u)*.07) solid #f4c95d}
+#say{position:absolute;left:0;right:0;bottom:16px;text-align:center;font-size:18px;font-weight:600;color:#fbeae6;pointer-events:none}
+#over{position:absolute;inset:0;background:rgba(48,8,14,.97);display:grid;place-content:center;justify-items:center;gap:16px;padding:20px;text-align:center;overflow:auto}
+#over p{color:#e6c9c4}
+.rest{display:grid;gap:8px;--u:24px;justify-items:start}
+.rest div.ln{display:flex;gap:6px;align-items:center;min-height:48px}
+.rest span{width:150px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* HP */
+#phone{display:flex;flex-direction:column;gap:14px}
+#turn{border-radius:16px;padding:16px;background:#32121a;font-size:19px;font-weight:600;text-align:center}
+#turn.me{background:#f4c95d;color:#17130a}
+#hand{--u:min(62px,19vw);display:grid;grid-template-columns:repeat(4,var(--u));justify-content:center;gap:22px 14px;padding:14px 0}
+#hand .tile{transition:transform .15s,opacity .15s}
+#hand .tile.no{opacity:.38}
+#hand .tile.sel{transform:translateY(-10px);outline:3px solid #f4c95d}
+#act{display:flex;gap:10px;margin-top:auto}#act button{flex:1;min-height:58px;font-size:18px}
+#sc{font-size:15px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="home" class="center" hidden>
+  <div class="logo" id="logo"></div>
+  <h1>Domino</h1>
+  <p>iPad jadi meja, HP memegang kartu.</p>
+  <button id="cont" hidden>Lanjutkan permainan</button>
+  <button id="beTable">Buka meja baru</button>
+  <input id="codeIn" placeholder="Kode meja" aria-label="Kode meja" maxlength="5" autocapitalize="characters" autocomplete="off">
+  <button id="goJoin" class="alt">Gabung sebagai pemain</button>
+  <a href="../">‹ PlayTogether</a>
+</section>
+
+<section id="lobby" hidden>
+  <div class="top"><div><h1>Domino</h1><div id="hst" class="st">Menyiapkan meja…</div></div>
+    <div class="btns"><button id="quit" class="alt">Tutup meja</button><button id="start">Mulai</button></div></div>
+  <div class="lob">
+    <div><div id="qr"></div><p>Pindai dengan kamera HP, atau masukkan kode:</p><div class="code" id="code"></div></div>
+    <div>
+      <div class="set"><p>Cara main</p><div class="seg" id="mode"></div></div>
+      <div class="set"><p>Selesai saat</p><div class="seg" id="target"></div></div>
+      <div id="lseats"></div><p id="lhint"></p>
+    </div>
+  </div>
+</section>
+
+<section id="game" hidden>
+  <div class="top"><div id="gst" class="st"></div><div id="info" style="color:#cdb3ac"></div><button id="end" class="alt">Akhiri</button></div>
+  <div id="seats"></div>
+  <div id="felt"><div id="chain"></div><div id="say" aria-live="polite"></div><div id="over" hidden></div></div>
+</section>
+
+<section id="nameBox" class="center" hidden>
+  <h1>Gabung ke meja</h1>
+  <input id="nameIn" placeholder="Nama kamu" aria-label="Nama kamu" maxlength="14" autocomplete="off">
+  <button id="nameGo">Gabung</button>
+</section>
+
+<section id="phone" hidden>
+  <div class="top"><h1 id="me"></h1><div id="pst" class="st"></div></div>
+  <div id="turn" aria-live="polite"></div>
+  <p id="sc"></p>
+  <div id="hand"></div>
+  <div id="act"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id), PREFIX='playtogether-domino-', MAX=4;
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const show=id=>['home','lobby','game','nameBox','phone'].forEach(x=>$(x).hidden=x!==id);
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const btn=(txt,f,cls)=>{const b=mk('button',cls,txt);b.onclick=f;return b};
+const PIPS=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+function tile(t,h,tag){
+  const el=mk(tag||'div','tile'+(h?' h':''));el.setAttribute('aria-label','Kartu '+t[0]+' '+t[1]);
+  t.forEach(n=>{const a=mk('div','half');PIPS[n].forEach(p=>{const d=mk('i','dot');let r=Math.floor(p/3),c=p%3;if(h)[r,c]=[c,2-r];d.style.gridArea=(r+1)+'/'+(c+1);a.append(d)});el.append(a)});
+  return el;
+}
+function stat(id,txt,cls){$(id).textContent=txt;$(id).className='st '+(cls||'')}
+async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+let ac;function sound(f,d){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/3,t+d);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
+function twice(b,label,f){let s=0;b.onclick=()=>{if(s){clearTimeout(s);s=0;b.textContent=label;return f()}b.textContent='Ketuk lagi untuk yakin';s=setTimeout(()=>{s=0;b.textContent=label},3000)}}
+
+/* ===== ATURAN ===== */
+let G,conns={},SPEED=1,timer=0;
+const same=(a,b)=>a[0]===b[0]&&a[1]===b[1], sum=h=>h.reduce((s,t)=>s+t[0]+t[1],0);
+const team=()=>G.mode==='team', unit=i=>team()?i%2:i;
+const units=()=>team()?[0,1]:G.players.map((_,i)=>i);
+const uname=u=>team()?'Tim '+'AB'[u]+' ('+G.players.filter((_,i)=>i%2===u).map(p=>p.name).join(' & ')+')':G.players[u].name;
+const ends=()=>G.chain.length?[G.chain[0].t[0],G.chain.at(-1).t[1]]:null;
+function sides(t){ // sisi yang boleh ditempati kartu
+  if(!G.chain.length)return !G.must||same(t,G.must)?['R']:[];
+  const [l,r]=ends(),s=[];if(t.includes(l))s.push('L');if(t.includes(r)&&!(l===r&&s.length))s.push('R');return s;
+}
+const can=i=>G.players[i].hand.some(t=>sides(t).length);
+function newMatch(){G.scores=units().map(()=>0);G.round=0;G.starter=null;newRound()}
+function newRound(){
+  const d=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)d.push([a,b]);
+  for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
+  G.players.forEach(p=>p.hand=d.splice(0,7).sort((x,y)=>x[0]-y[0]||x[1]-y[1]));
+  G.chain=[];G.pivot=0;G.must=null;G.result=null;G.last=null;G.round++;G.phase='play';
+  if(G.starter==null){ // balak tertinggi; bila tak ada balak, titik terbanyak
+    let best=-1;G.players.forEach((p,i)=>p.hand.forEach(t=>{const v=(t[0]===t[1]?100:0)+(t[0]+t[1])*7+t[1];if(v>best){best=v;G.turn=i;G.must=t}}));
+  }else G.turn=G.starter;
+  G.say=G.players[G.turn].name+' jalan pertama';
+  step();
+}
+function play(i,t,side){
+  if(G.phase!=='play'||i!==G.turn)return false;
+  const p=G.players[i],k=p.hand.findIndex(x=>same(x,t));
+  if(k<0||!sides(t).includes(side))return false;
+  p.hand.splice(k,1);
+  if(!G.chain.length)G.chain.push({t:[...t]});
+  else{const [l,r]=ends();
+    if(side==='R')G.chain.push({t:t[0]===r?[...t]:[t[1],t[0]]});
+    else{G.chain.unshift({t:t[1]===l?[...t]:[t[1],t[0]]});G.pivot++}}
+  G.last=side==='L'?0:G.chain.length-1;G.must=null;G.say='';sound(520,.09);
+  if(!p.hand.length)return finish(i,false),true;
+  if(!G.players.some((_,j)=>can(j)))return finish(null,true),true;
+  G.turn=(i+1)%G.players.length;step();return true;
+}
+function finish(win,blocked){
+  let u=win==null?null:unit(win);
+  if(blocked){
+    const tot=units().map(x=>G.players.reduce((s,p,i)=>s+(unit(i)===x?sum(p.hand):0),0)),lo=Math.min(...tot);
+    if(tot.filter(x=>x===lo).length===1){u=tot.indexOf(lo);
+      win=G.players.map((p,i)=>[sum(p.hand),i]).filter(x=>unit(x[1])===u).sort((a,b)=>a[0]-b[0])[0][1]}
+  }
+  if(u!=null)G.scores[u]++;
+  G.starter=win;
+  const done=u!=null&&(!G.target||G.scores[u]>=G.target);
+  G.phase=done?'match':'round';
+  G.result={title:u==null?'Seri':uname(u)+(done?' menang!':' dapat 1 poin'),
+    why:blocked?(u==null?'Buntu, dan jumlah titiknya sama.':'Buntu. Sisa titiknya paling sedikit.'):'Kartu '+G.players[win].name+' habis.'};
+  G.say='';sound(880,.5);step();
+}
+function step(){
+  clearTimeout(timer);timer=0;sync();
+  if(G.phase!=='play')return;
+  const i=G.turn,p=G.players[i];
+  if(!can(i))timer=setTimeout(()=>{G.say=p.name+' lewat';G.turn=(i+1)%G.players.length;sound(180,.15);step()},1500*SPEED);
+  else if(p.bot)timer=setTimeout(()=>{
+    const o=p.hand.filter(t=>sides(t).length).sort((a,b)=>(b[0]===b[1]?20:0)+b[0]+b[1]-(a[0]===a[1]?20:0)-a[0]-a[1])[0];
+    play(i,o,sides(o)[0])},1600*SPEED);
+}
+
+/* ===== MEJA ===== */
+function newCode(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';return Array.from({length:5},()=>c[rnd(c.length)]).join('')}
+function saved(){try{const s=JSON.parse(get('domino-meja'));return s&&s.v===2&&Date.now()-s.time<432e5?s:null}catch(e){return null}}
+function startHost(old){
+  G=old||{v:2,code:newCode(),mode:'solo',target:0,players:[],phase:'lobby'};
+  awake();$('code').textContent=G.code;
+  const link=location.href.split('#')[0]+'#'+G.code;
+  if(window.QRCode)new QRCode($('qr'),{text:link,width:200,height:200});else $('qr').hidden=true;
+  hstat('Menyiapkan meja…');step();openHost();
+}
+const hstat=(t,c)=>{stat('hst',t,c);stat('gst',t,c)};
+function openHost(){
+  if(!window.Peer)return hstat('Penghubung gagal dimuat. Periksa internet, lalu buka ulang.','bad');
+  const peer=new Peer(PREFIX+G.code);
+  peer.on('open',()=>hstat('Meja siap','ok'));
+  peer.on('connection',c=>{c.seen=Date.now();c.on('data',m=>onHost(c,m));c.on('close',()=>dropped(c));c.on('error',()=>dropped(c))});
+  peer.on('disconnected',()=>{if(peer.destroyed)return;hstat('Menyambung ulang…');setTimeout(()=>{if(!peer.destroyed)peer.reconnect()},2000)});
+  peer.on('error',e=>{if(e.type==='peer-unavailable')return;hstat('Gangguan sambungan. Mencoba lagi…','bad');
+    if(peer.destroyed||e.type==='unavailable-id'){peer.destroy();setTimeout(openHost,4000)}});
+}
+function dropped(c){if(c.key&&conns[c.key]===c){delete conns[c.key];sync()}}
+function onHost(c,m){
+  if(!m||typeof m!=='object')return;
+  c.seen=Date.now();
+  if(m.t==='ping')return c.send({t:'pong'});
+  if(m.t==='hello'&&typeof m.key==='string'){
+    let p=G.players.find(x=>x.key===m.key);
+    if(!p){
+      if(G.phase!=='lobby'||G.players.length>=MAX)return c.send({t:'no',why:G.phase!=='lobby'?'Permainan sudah berjalan':'Meja sudah penuh'});
+      p={key:m.key,hand:[]};G.players.push(p);
+    }
+    p.name=String(m.name||'Pemain').slice(0,14);
+    const old=conns[p.key];c.key=p.key;conns[p.key]=c;if(old&&old!==c)old.close();
+    if(p.bot){p.bot=false;return step()}
+    sync();
+  }
+  if(m.t==='play'&&c.key&&Array.isArray(m.tile)){
+    const i=G.players.findIndex(x=>x.key===c.key);
+    if(i>=0&&!play(i,m.tile,m.side))tell(G.players[i],i);
+  }
+}
+function tell(p,i){
+  const c=conns[p.key];if(!c||!c.open)return;
+  const mine=G.phase==='play'&&G.turn===i;
+  c.send({t:'state',phase:G.phase,mine,hand:p.hand.map(t=>({t,s:mine?sides(t):[]})),ends:G.phase==='play'?ends():null,
+    turn:G.phase==='play'?G.players[G.turn].name:'',result:G.result,must:!!G.must,
+    scores:G.target&&G.scores&&G.phase!=='lobby'?units().map(u=>(team()?'Tim '+'AB'[u]:G.players[u].name)+' '+G.scores[u]).join('  ·  ')+'  (sampai '+G.target+')':''});
+}
+function sync(){G.time=Date.now();put('domino-meja',JSON.stringify(G));G.players.forEach(tell);G.phase==='lobby'?drawLobby():drawGame()}
+let pick=-1;
+function seg(id,opts,key){$(id).replaceChildren(...opts.map(([v,l])=>btn(l,()=>{G[key]=v;sync()},G[key]===v?'on':'')))}
+function drawLobby(){
+  show('lobby');
+  seg('mode',[['solo','Sendiri-sendiri'],['team','2 vs 2']],'mode');
+  seg('target',[[0,'1 pertandingan'],[10,'10 poin'],[15,'15 poin'],[20,'20 poin']],'target');
+  if(pick>=G.players.length)pick=-1;
+  $('lseats').replaceChildren(...Array.from({length:MAX},(_,i)=>{
+    const p=G.players[i],e=mk('div','lseat'+(i===pick?' pick':'')),d=mk('div');
+    d.append(mk('b','',p?p.name:'Kursi '+(i+1)),mk('small','',(team()?'Tim '+'AB'[i%2]+' · ':'')+(p?p.bot?'Komputer':conns[p.key]?'Tersambung':'Terputus':'Kosong')));e.append(d);
+    if(p){
+      e.append(btn('Pindah',()=>{if(pick<0)pick=i;else{const a=G.players;[a[i],a[pick]]=[a[pick],a[i]];pick=-1}sync()},'alt'),
+        btn('Keluarkan',()=>{const c=conns[p.key];G.players.splice(i,1);pick=-1;if(c){c.send({t:'no',why:'Kamu dikeluarkan dari meja'});delete conns[p.key]}sync()},'alt'));
+    }else if(i===G.players.length)e.append(btn('Isi komputer',()=>{let n=1;while(G.players.some(x=>x.name==='Komputer '+n))n++;G.players.push({key:'bot'+rnd(1e9),name:'Komputer '+n,bot:true,hand:[]});sync()},'alt'));
+    return e}));
+  const n=G.players.length,ok=team()?n===4:n>=2;
+  $('start').disabled=!ok;
+  $('lhint').textContent=pick>=0?'Tekan Pindah pada pemain lain untuk bertukar kursi.':!ok?(team()?'2 vs 2 perlu 4 pemain.':'Perlu 2 sampai 4 pemain.'):'';
+}
+/* Susunan kartu: dari kartu pertama ke dua arah, berbelok di tepi. Satuan = sisi pendek kartu. */
+function layout(chain,pivot,W){
+  const out=[],lim=W/2,first=chain[pivot],dbl=c=>c.t[0]===c.t[1];
+  const add=(k,x,y,h,t)=>out[k]={x,y,h,t,w:h?2:1,ht:h?1:2};
+  const w0=dbl(first)?1:2;add(pivot,-w0/2,dbl(first)?-1:-.5,!dbl(first),first.t);
+  for(const s of [1,-1]){
+    let dir=s,edge=s*w0/2,y=0,corner=false;
+    for(let k=pivot+s;k>=0&&k<chain.length;k+=s){
+      const c=chain[k],near=s>0?c.t[0]:c.t[1],far=s>0?c.t[1]:c.t[0],d=dbl(c)&&!corner,len=d?1:2;
+      if(!corner&&dir*edge+len>lim){ // kartu belokan
+        add(k,dir>0?edge:edge-1,s>0?y-.5:y-1.5,false,s>0?[near,far]:[far,near]);
+        edge+=dir;y+=2*s;dir=-dir;corner=true;continue}
+      add(k,dir>0?edge:edge-len,d?y-1:y-.5,!d,dir>0?[near,far]:[far,near]);
+      edge+=dir*len;corner=false;
+    }
+  }
+  return out;
+}
+function drawChain(){
+  const F=$('felt'),fw=F.clientWidth-48,fh=F.clientHeight-100,box=$('chain');
+  box.replaceChildren();if(!G.chain.length||fw<50)return;
+  const L=layout(G.chain,G.pivot,fw>fh*1.2?17:10),x0=Math.min(...L.map(a=>a.x)),x1=Math.max(...L.map(a=>a.x+a.w)),y0=Math.min(...L.map(a=>a.y)),y1=Math.max(...L.map(a=>a.y+a.ht));
+  const u=Math.min(60,fw/(x1-x0),fh/(y1-y0));
+  box.style.setProperty('--u',u*.95+'px');
+  L.forEach((a,k)=>{const e=tile(a.t,a.h);if(k===G.last)e.classList.add('new');
+    // celah kecil antar kartu, dipusatkan di petaknya
+    e.style.left=(a.x-(x0+x1)/2)*u+(a.w*u*.05)/2+'px';e.style.top=(a.y-(y0+y1)/2)*u-18+(a.ht*u*.05)/2+'px';box.append(e)});
+}
+function drawGame(){
+  show('game');
+  $('info').textContent=(G.target?'Ronde '+G.round+' · sampai '+G.target+' poin':'1 pertandingan');
+  $('seats').replaceChildren(...G.players.map((p,i)=>{
+    const e=mk('div','seat'+(G.phase==='play'&&G.turn===i?' turn':'')),r=mk('div','r'),b=mk('div','backs'),off=!p.bot&&!conns[p.key];
+    r.append(mk('b','',p.name));if(G.target)r.append(mk('span','pt',G.scores[unit(i)]));
+    p.hand.forEach(()=>b.append(mk('i')));
+    e.append(r,mk('small','',(team()?'Tim '+'AB'[i%2]+' · ':'')+(p.bot?'Komputer':off?'Terputus':G.phase==='play'&&G.turn===i?'Giliran':'Tersambung')),b);
+    if(off&&G.phase==='play')e.append(btn('Ganti komputer',()=>{p.bot=true;step()},'alt'));
+    return e}));
+  drawChain();$('say').textContent=G.say||'';
+  const o=$('over');o.hidden=!G.result;
+  if(G.result){
+    const rest=mk('div','rest');
+    G.players.forEach(p=>{const l=mk('div','ln');l.append(mk('span','',p.name+' ('+sum(p.hand)+')'),...p.hand.map(t=>tile(t)));rest.append(l)});
+    const bs=mk('div','btns');
+    if(G.phase==='round')bs.append(btn(G.target?'Ronde berikutnya':'Main ulang',newRound));
+    else bs.append(btn('Main lagi',newMatch),btn('Ubah pemain',toLobby,'alt'));
+    o.replaceChildren(mk('h2','',G.result.title),mk('p','',G.result.why));
+    if(G.target)o.append(mk('p','',units().map(u=>uname(u)+': '+G.scores[u]).join('   ·   ')));
+    o.append(rest,bs);
+  }
+}
+function toLobby(){G.phase='lobby';G.result=null;G.players.forEach(p=>p.hand=[]);step()}
+addEventListener('resize',()=>{if(G&&G.phase!=='lobby')drawChain()});
+setInterval(()=>{if(G)Object.values(conns).forEach(c=>{if(Date.now()-c.seen>12000){c.close();dropped(c)}})},3000);
+
+/* ===== HP ===== */
+let room,pc,pp,last=0,name,S=null,sel=null,blocked=false,rt;
+let key=get('domino-key');if(!key){key=Array.from({length:4},()=>rnd(4294967295).toString(36)).join('');put('domino-key',key)}
+function joinPhone(){
+  name=$('nameIn').value.trim();if(!name)return $('nameIn').focus();
+  put('domino-nama',name);show('phone');$('me').textContent=name;$('turn').textContent='Menyambung…';awake();connect();
+}
+function connect(){
+  clearTimeout(rt);if(blocked)return;
+  if(!window.Peer)return stat('pst','Penghubung gagal dimuat. Muat ulang.','bad');
+  stat('pst','Menyambung…');if(pp)pp.destroy();last=Date.now();
+  const p=pp=new Peer();
+  p.on('open',()=>{if(p!==pp)return;
+    pc=p.connect(PREFIX+room,{reliable:true});
+    pc.on('open',()=>{last=Date.now();pc.send({t:'hello',key,name})});
+    pc.on('data',m=>{if(p===pp)onPhone(m)});
+    pc.on('close',()=>{if(p===pp)retry('Terputus')})});
+  p.on('error',e=>{if(p===pp)retry(e.type==='peer-unavailable'?'Meja tidak ditemukan':'Gangguan')});
+}
+function retry(t){if(blocked)return;stat('pst',t+', mencoba lagi…','bad');drawPhone();clearTimeout(rt);rt=setTimeout(connect,2500)}
+function onPhone(m){
+  last=Date.now();
+  if(m.t==='no'){blocked=true;S=null;stat('pst','Tidak bergabung','bad');$('turn').textContent=m.why;$('turn').className='';$('sc').textContent='';$('hand').replaceChildren();$('act').replaceChildren(btn('Coba lagi',()=>location.reload()));return}
+  if(m.t==='state'){if(m.mine&&!(S&&S.mine))sound(660,.15);S=m;stat('pst','Meja '+room,'ok');drawPhone()}
+}
+function drawPhone(){
+  if(!S)return;
+  const up=pc&&pc.open,T=$('turn'),any=S.hand.some(x=>x.s.length);
+  T.className=S.mine&&any?'me':'';
+  T.textContent=S.phase==='lobby'?'Menunggu meja memulai':S.result?S.result.title:S.mine?(any?(S.must?'Giliranmu, buka dengan kartu yang menyala':'Giliranmu'):'Tidak ada kartu cocok, lewat'):'Giliran '+S.turn;
+  $('sc').textContent=[S.ends?'Ujung meja: '+S.ends[0]+' dan '+S.ends[1]:'',S.scores].filter(Boolean).join('   |   ');
+  let cur=S.hand.find(x=>sel&&same(x.t,sel)&&x.s.length);if(!cur)sel=null;
+  $('hand').replaceChildren(...S.hand.map(x=>{const e=tile(x.t,false,'button');
+    if(S.mine&&!x.s.length){e.classList.add('no');e.disabled=true;e.style.opacity=.38}
+    if(x===cur)e.classList.add('sel');
+    e.onclick=()=>{if(!x.s.length)return;sel=x===cur?null:x.t;drawPhone()};return e}));
+  $('act').replaceChildren();
+  if(cur)$('act').append(...cur.s.map(s=>{const b=btn(cur.s.length>1?(s==='L'?'‹ Kiri ('+S.ends[0]+')':'Kanan ('+S.ends[1]+') ›'):'Taruh di meja',()=>{
+    pc.send({t:'play',tile:cur.t,side:s});$('act').querySelectorAll('button').forEach(z=>z.disabled=true)});b.disabled=!up;return b}));
+}
+setInterval(()=>{if(!pp||blocked)return;if(pc&&pc.open)pc.send({t:'ping'});if(Date.now()-last>12000)connect()},3000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden||(!G&&!pp))return;awake();if(pp&&!blocked&&Date.now()-last>5000)connect()});
+
+/* ===== MULAI ===== */
+$('logo').append(tile([6,6]),tile([5,3]),tile([1,4]));
+$('beTable').onclick=()=>{sound(400,.05);startHost()};
+$('cont').onclick=()=>{sound(400,.05);startHost(saved())};
+$('goJoin').onclick=()=>{const c=$('codeIn').value.trim().toUpperCase();if(c.length===5)location.hash=c;else $('codeIn').focus()};
+$('nameGo').onclick=joinPhone;$('nameIn').onkeydown=e=>{if(e.key==='Enter')joinPhone()};
+$('start').onclick=newMatch;
+twice($('quit'),'Tutup meja',()=>{put('domino-meja','');location.reload()});
+twice($('end'),'Akhiri',toLobby);
+onhashchange=()=>location.reload();
+room=location.hash.slice(1).toUpperCase();
+if(/^[A-Z0-9]{5}$/.test(room)){show('nameBox');$('nameIn').value=get('domino-nama')||''}
+else{show('home');const s=saved();$('cont').hidden=!(s&&s.players.length)}
+</script>
+</body>
+</html>
