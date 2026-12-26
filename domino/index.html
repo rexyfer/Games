@@ -133,10 +133,9 @@ input{background:#32121a;color:#fff;border:1px solid #6b3039;width:100%;font-siz
   <div id="act"></div>
 </section>
 
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=id=>document.getElementById(id), PREFIX='playtogether-domino-', MAX=4;
+const $=id=>document.getElementById(id), MAX=4;
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const show=id=>['home','lobby','game','nameBox','phone'].forEach(x=>$(x).hidden=x!==id);
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
@@ -152,6 +151,60 @@ function stat(id,txt,cls){$(id).textContent=txt;$(id).className='st '+(cls||'')}
 async function awake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
 let ac;function sound(f,d){try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f/3,t+d);g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start();o.stop(t+d)}catch(e){}}
 function twice(b,label,f){let s=0;b.onclick=()=>{if(s){clearTimeout(s);s=0;b.textContent=label;return f()}b.textContent='Ketuk lagi untuk yakin';s=setTimeout(()=>{s=0;b.textContent=label},3000)}}
+
+/* ===== SAMBUNGAN =====
+   Pesan lewat server perantara umum (MQTT), jadi jalan di 4G maupun Wi-Fi berbeda.
+   Beberapa server dipakai sekaligus sebagai cadangan. Isi pesan dienkripsi per pemain. */
+const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const TE=new TextEncoder,TD=new TextDecoder;
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),un64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const mstr=t=>{const b=TE.encode(t);return[b.length>>8,b.length&255,...b]};
+function mpkt(type,body){let n=body.length;const l=[];do{let d=n%128;n=n>>7;if(n)d|=128;l.push(d)}while(n);return Uint8Array.from([type,...l,...body])}
+function link(url,topic,onMsg,onState){
+  let ws,buf,ready=false,seen=0,wait=1000,timer=0,dead=false;
+  const set=v=>{if(v!==ready){ready=v;onState()}};
+  function open(){
+    clearTimeout(timer);if(dead)return;
+    let w;try{w=ws=new WebSocket(url,'mqtt')}catch(e){return again()}
+    w.binaryType='arraybuffer';buf=new Uint8Array(0);seen=Date.now();
+    w.onopen=()=>w.send(mpkt(0x10,[...mstr('MQTT'),4,2,0,40,...mstr('pt'+rid().slice(0,20))]));
+    w.onmessage=e=>{
+      if(w!==ws)return;seen=Date.now();
+      const add=new Uint8Array(e.data),b=new Uint8Array(buf.length+add.length);b.set(buf);b.set(add,buf.length);buf=b;
+      for(;;){
+        let i=1,n=0,m=1,d;if(buf.length<2)return;
+        do{if(i>=buf.length)return;d=buf[i++];n+=(d&127)*m;m*=128}while(d&128);
+        if(buf.length<i+n)return;
+        const t=buf[0]>>4,q=(buf[0]>>1)&3,p=buf.slice(i,i+n);buf=buf.slice(i+n);
+        if(t===2){if(p[1])return w.close();w.send(mpkt(0x82,[0,1,...mstr(topic),0]))}
+        else if(t===9){if(p[2]===128)return w.close();wait=1000;set(true)}
+        else if(t===3){const k=2+(p[0]<<8|p[1])+(q?2:0);let o;try{o=JSON.parse(TD.decode(p.slice(k)))}catch(x){}if(o&&typeof o==='object')onMsg(o)}
+      }};
+    w.onclose=()=>{if(w===ws)again()};
+  }
+  function again(){set(false);clearTimeout(timer);if(!dead)timer=setTimeout(open,wait);wait=Math.min(wait*1.6,12000)}
+  const kick=()=>{const o=ws;ws=null;if(o)try{o.close()}catch(e){}};
+  setInterval(()=>{if(dead||!ws)return;
+    if(ready&&ws.readyState===1)ws.send(Uint8Array.of(0xC0,0));
+    if(Date.now()-seen>(ready?35000:12000)){kick();again()}},12000);
+  open();
+  return{get ready(){return ready},pub(t,o){if(ready&&ws&&ws.readyState===1)ws.send(mpkt(0x30,[...mstr(t),...TE.encode(JSON.stringify(o))]))},
+    fresh(){kick();set(false);wait=1000;open()}};
+}
+function network(topic,onMsg,onState){
+  const ls=[],any=()=>ls.some(l=>l.ready);
+  BROKERS.forEach(u=>ls.push(link(u,topic,onMsg,()=>onState(any()))));
+  return{any,pub:(t,o)=>ls.forEach(l=>l.pub(t,o)),fresh:()=>ls.forEach(l=>l.fresh())};
+}
+const newKeys=()=>crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},false,['deriveKey']);
+const pubOf=async k=>b64(await crypto.subtle.exportKey('raw',k.publicKey));
+const share=async(k,pub)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',un64(pub),{name:'ECDH',namedCurve:'P-256'},false,[])},k.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const lock=async(key,m)=>{const n=crypto.getRandomValues(new Uint8Array(12));return{n:b64(n),d:b64(await crypto.subtle.encrypt({name:'AES-GCM',iv:n},key,TE.encode(JSON.stringify(m))))}};
+const unlock=async(key,o)=>JSON.parse(TD.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un64(o.n)},key,un64(o.d))));
+// pesan yang sama datang dari beberapa server: pakai yang pertama saja
+function once(){const q=[],h=new Set;return n=>{if(h.has(n))return false;h.add(n);q.push(n);if(q.length>400)h.delete(q.shift());return true}}
+const topicOf=c=>'playtogether/domino/v1/'+c;
 
 /* ===== ATURAN ===== */
 let G,conns={},SPEED=1,timer=0;
@@ -224,23 +277,39 @@ function startHost(old){
   awake();$('code').textContent=G.code;
   const link=location.href.split('#')[0]+'#'+G.code;
   if(window.QRCode)new QRCode($('qr'),{text:link,width:200,height:200});else $('qr').hidden=true;
-  hstat('Menyiapkan meja…');step();openHost();
+  step();hostUp(false);openHost();
 }
 const hstat=(t,c)=>{stat('hst',t,c);stat('gst',t,c)};
-function openHost(){
-  if(!window.Peer)return hstat('Penghubung gagal dimuat. Periksa internet, lalu buka ulang.','bad');
-  const peer=new Peer(PREFIX+G.code);
-  peer.on('open',()=>hstat('Meja siap','ok'));
-  peer.on('connection',c=>{c.seen=Date.now();c.on('data',m=>onHost(c,m));c.on('close',()=>dropped(c));c.on('error',()=>dropped(c))});
-  peer.on('disconnected',()=>{if(peer.destroyed)return;hstat('Menyambung ulang…');setTimeout(()=>{if(!peer.destroyed)peer.reconnect()},2000)});
-  peer.on('error',e=>{if(e.type==='peer-unavailable')return;hstat('Gangguan sambungan. Mencoba lagi…','bad');
-    if(peer.destroyed||e.type==='unavailable-id'){peer.destroy();setTimeout(openHost,4000)}});
+let hnet,hkeys,hpub,ses=new Map;
+function hostUp(ok){hstat(ok?'Meja siap':navigator.onLine===false?'Tidak ada internet':'Menyambungkan meja…',ok?'ok':'');$('qr').style.opacity=ok?1:.12;$('code').style.opacity=ok?1:.3}
+async function openHost(){
+  const base=topicOf(G.code);
+  try{hkeys=await newKeys();hpub=await pubOf(hkeys)}catch(e){return hstat('Browser ini tidak mendukung. Perbarui iPadOS.','bad')}
+  hnet=network(base+'/h',o=>{
+    if(typeof o.c!=='string'||!/^[0-9a-f]{24}$/.test(o.c))return;
+    const to=base+'/p/'+o.c;let c=ses.get(o.c);
+    if(typeof o.k==='string'){ // pemain minta sambungan
+      if(!c||c.pub!==o.k){
+        if(ses.size>40)ses.delete(ses.keys().next().value);
+        const key=share(hkeys,o.k);key.catch(()=>{});
+        c={cid:o.c,pub:o.k,open:true,seen:Date.now(),first:once(),q:Promise.resolve(),out:Promise.resolve(),
+          send(m){if(c.open)c.out=c.out.then(async()=>hnet.pub(to,await lock(await key,m))).catch(()=>{})},
+          close(){c.open=false;if(ses.get(c.cid)===c)ses.delete(c.cid)},
+          take(o){c.q=c.q.then(async()=>{const m=await unlock(await key,o);if(c.open)onHost(c,m)}).catch(()=>{})}};
+        ses.set(o.c,c);
+      }
+      hnet.pub(to,{k:hpub});
+    }else if(typeof o.d==='string'&&typeof o.n==='string'){
+      if(!c)hnet.pub(to,{x:1});else if(c.first(o.n))c.take(o);
+    }
+  },hostUp);
 }
+let hidAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>3000){if(hnet)hnet.fresh();if(pnet){last=Date.now();pnet.fresh()}}});
 function dropped(c){if(c.key&&conns[c.key]===c){delete conns[c.key];sync()}}
 function onHost(c,m){
   if(!m||typeof m!=='object')return;
   c.seen=Date.now();
-  if(m.t==='ping')return c.send({t:'pong'});
+  if(m.t==='ping'){const i=G.players.findIndex(p=>p.key===c.key);return i>=0&&conns[c.key]===c&&m.v!==c.ver?tell(G.players[i],i):c.send({t:'pong'})}
   if(m.t==='hello'&&typeof m.key==='string'){
     let p=G.players.find(x=>x.key===m.key);
     if(!p){
@@ -248,7 +317,7 @@ function onHost(c,m){
       p={key:m.key,hand:[]};G.players.push(p);
     }
     p.name=String(m.name||'Pemain').slice(0,14);
-    const old=conns[p.key];c.key=p.key;conns[p.key]=c;if(old&&old!==c)old.close();
+    const old=conns[p.key];c.key=p.key;conns[p.key]=c;if(old&&old!==c){old.send({t:'no',why:'Permainan dilanjutkan di layar lain'});old.out.then(()=>old.close())}
     if(p.bot){p.bot=false;return step()}
     sync();
   }
@@ -257,10 +326,12 @@ function onHost(c,m){
     if(i>=0&&!play(i,m.tile,m.side))tell(G.players[i],i);
   }
 }
+let ver=0;
 function tell(p,i){
   const c=conns[p.key];if(!c||!c.open)return;
   const mine=G.phase==='play'&&G.turn===i;
-  c.send({t:'state',phase:G.phase,mine,hand:p.hand.map(t=>({t,s:mine?sides(t):[]})),ends:G.phase==='play'?ends():null,
+  c.ver=ver=Math.max(ver+1,Date.now());
+  c.send({t:'state',v:ver,phase:G.phase,mine,hand:p.hand.map(t=>({t,s:mine?sides(t):[]})),ends:G.phase==='play'?ends():null,
     turn:G.phase==='play'?G.players[G.turn].name:'',result:G.result,must:!!G.must,
     scores:G.target&&G.scores&&G.phase!=='lobby'?units().map(u=>(team()?'Tim '+'AB'[u]:G.players[u].name)+' '+G.scores[u]).join('  ·  ')+'  (sampai '+G.target+')':''});
 }
@@ -337,32 +408,35 @@ function drawGame(){
 }
 function toLobby(){G.phase='lobby';G.result=null;G.players.forEach(p=>p.hand=[]);step()}
 addEventListener('resize',()=>{if(G&&G.phase!=='lobby')drawChain()});
-setInterval(()=>{if(G)Object.values(conns).forEach(c=>{if(Date.now()-c.seen>12000){c.close();dropped(c)}})},3000);
+setInterval(()=>{if(G)Object.values(conns).forEach(c=>{if(Date.now()-c.seen>15000){c.close();dropped(c)}})},3000);
 
 /* ===== HP ===== */
-let room,pc,pp,last=0,name,S=null,sel=null,blocked=false,rt;
+let room,pc={open:false},pnet,pkeys,ppub,hostKey,skey,cid=rid(),since=0,last=0,name,S=null,sel=null,blocked=false;
 let key=get('domino-key');if(!key){key=Array.from({length:4},()=>rnd(4294967295).toString(36)).join('');put('domino-key',key)}
 function joinPhone(){
   name=$('nameIn').value.trim();if(!name)return $('nameIn').focus();
   put('domino-nama',name);show('phone');$('me').textContent=name;$('turn').textContent='Menyambung…';awake();connect();
 }
-function connect(){
-  clearTimeout(rt);if(blocked)return;
-  if(!window.Peer)return stat('pst','Penghubung gagal dimuat. Muat ulang.','bad');
-  stat('pst','Menyambung…');if(pp)pp.destroy();last=Date.now();
-  const p=pp=new Peer();
-  p.on('open',()=>{if(p!==pp)return;
-    pc=p.connect(PREFIX+room,{reliable:true});
-    pc.on('open',()=>{last=Date.now();pc.send({t:'hello',key,name})});
-    pc.on('data',m=>{if(p===pp)onPhone(m)});
-    pc.on('close',()=>{if(p===pp)retry('Terputus')})});
-  p.on('error',e=>{if(p===pp)retry(e.type==='peer-unavailable'?'Meja tidak ditemukan':'Gangguan')});
+async function connect(){
+  stat('pst','Menyambung…');since=Date.now();
+  try{pkeys=await newKeys();ppub=await pubOf(pkeys)}catch(e){return stat('pst','Browser tidak mendukung. Perbarui iOS.','bad')}
+  const base=topicOf(room),first=once();let q=Promise.resolve(),out=Promise.resolve();
+  pc.send=m=>{const k=skey;out=out.then(async()=>pnet.pub(base+'/h',{c:cid,...await lock(k,m)})).catch(()=>{})};
+  pc.join=()=>pnet.pub(base+'/h',{c:cid,k:ppub});
+  pnet=network(base+'/p/'+cid,o=>{
+    if(blocked)return;
+    if(o.x){if(pc.open){lost();pc.join()}return}
+    if(typeof o.k==='string')q=q.then(async()=>{
+      if(pc.open&&o.k===hostKey)return;
+      skey=await share(pkeys,o.k);hostKey=o.k;pc.open=true;last=Date.now();pc.send({t:'hello',key,name})}).catch(()=>{});
+    else if(typeof o.d==='string'&&typeof o.n==='string'&&first(o.n))q=q.then(async()=>onPhone(await unlock(skey,o))).catch(()=>{});
+  },ok=>{if(ok&&!pc.open&&!blocked)pc.join()});
 }
-function retry(t){if(blocked)return;stat('pst',t+', mencoba lagi…','bad');drawPhone();clearTimeout(rt);rt=setTimeout(connect,2500)}
+function lost(){pc.open=false;since=Date.now();stat('pst','Menyambung ulang…');drawPhone()}
 function onPhone(m){
   last=Date.now();
   if(m.t==='no'){blocked=true;S=null;stat('pst','Tidak bergabung','bad');$('turn').textContent=m.why;$('turn').className='';$('sc').textContent='';$('hand').replaceChildren();$('act').replaceChildren(btn('Coba lagi',()=>location.reload()));return}
-  if(m.t==='state'){if(m.mine&&!(S&&S.mine))sound(660,.15);S=m;stat('pst','Meja '+room,'ok');drawPhone()}
+  if(m.t==='state'){if(S&&m.v<S.v)return;if(m.mine&&!(S&&S.mine))sound(660,.15);S=m;stat('pst','Meja '+room,'ok');drawPhone()}
 }
 function drawPhone(){
   if(!S)return;
@@ -377,10 +451,18 @@ function drawPhone(){
     e.onclick=()=>{if(!x.s.length)return;sel=x===cur?null:x.t;drawPhone()};return e}));
   $('act').replaceChildren();
   if(cur)$('act').append(...cur.s.map(s=>{const b=btn(cur.s.length>1?(s==='L'?'‹ Kiri ('+S.ends[0]+')':'Kanan ('+S.ends[1]+') ›'):'Taruh di meja',()=>{
-    pc.send({t:'play',tile:cur.t,side:s});$('act').querySelectorAll('button').forEach(z=>z.disabled=true)});b.disabled=!up;return b}));
+    pc.send({t:'play',tile:cur.t,side:s});setTimeout(drawPhone,4000);$('act').querySelectorAll('button').forEach(z=>z.disabled=true)});b.disabled=!up;return b}));
 }
-setInterval(()=>{if(!pp||blocked)return;if(pc&&pc.open)pc.send({t:'ping'});if(Date.now()-last>12000)connect()},3000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden||(!G&&!pp))return;awake();if(pp&&!blocked&&Date.now()-last>5000)connect()});
+setInterval(()=>{
+  if(!pnet||blocked)return;
+  if(pc.open){pc.send({t:'ping',v:S&&S.v});if(Date.now()-last>13000)lost();return}
+  pc.join();
+  if(Date.now()-since>9000){
+    const net=pnet.any();stat('pst',net?'Meja '+room+' tidak ditemukan':'Internet bermasalah','bad');
+    if(!S)$('turn').textContent=net?'Buka layar meja di iPad dan pastikan tertulis “Meja siap” dengan kode '+room+'. Kalau kodenya beda, pindai ulang QR-nya.':'Server perantara belum terjangkau. Periksa internet HP ini.';
+  }
+},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(G||pnet))awake()});
 
 /* ===== MULAI ===== */
 $('logo').append(tile([6,6]),tile([5,3]),tile([1,4]));
