@@ -1,5 +1,5 @@
 // WORLDPOLY: ambil versi terbaru saat ada internet, pakai simpanan saat luring
-const NAMA='worldpoly-5',ISI=['./','index.html','manifest.json','ikon.png'];
+const NAMA='worldpoly-6',ISI=['./','index.html','manifest.json','ikon.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(NAMA).then(c=>c.addAll(ISI)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('worldpoly-')&&n!==NAMA).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||!r.url.startsWith(self.registration.scope))return;
