@@ -144,6 +144,19 @@ a{color:var(--mut);text-decoration:none;font-weight:600;font-size:16px;display:i
 #pwin .nm{font-size:clamp(38px,min(13vw,8.2vh),70px)}#pwin .sel{font-size:17px;letter-spacing:.3em;text-indent:.3em}#pwin .why{font-size:17px;color:#ffeede}
 #pwin.lose .nm span{background:linear-gradient(#fff,#e9cfc2);-webkit-background-clip:text;background-clip:text}
 #pwin.hs .nm span{background:linear-gradient(#f4ffe8,#a7d67f);-webkit-background-clip:text;background-clip:text}
+/* akun */
+#akun{overflow-y:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(rgba(20,5,9,.93),rgba(16,4,7,.97));z-index:5}
+#akunX{min-height:46px;font-size:16px;padding:0 16px;border-radius:16px}
+#akunIsi{width:min(420px,100%);margin:22px auto 30px;display:grid;gap:14px;text-align:center}#akunIsi>*{min-width:0}#akunIsi .col{width:100%}
+#akunIsi h1{font-size:40px;overflow:hidden;text-overflow:ellipsis;padding-bottom:4px}#akunIsi .surel{margin-top:-12px;overflow:hidden;text-overflow:ellipsis}
+#akunIsi .btns{justify-content:center}#akunIsi .btns button{flex:1}
+.galat{color:#ffb3a5;font-weight:600}.galat:empty{display:none}.galat.baik{color:#8fe3ae}
+button.link{background:none;box-shadow:none;color:var(--mut);min-height:44px;font-size:16px}button.link:active{box-shadow:none}
+.wdl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.wdl div{background:var(--pn);border:1.5px solid var(--ln);border-radius:20px;padding:14px 6px 12px}.wdl b{display:block;font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}.wdl span{font-size:15px;font-weight:600;color:var(--mut)}
+.kW b{color:#7fe0a4}.kD b{color:#ffd577}.kL b{color:#ff9c8c}
+.riw{display:grid;gap:8px}.rw{display:grid;grid-template-columns:78px minmax(0,1fr);gap:2px 10px;text-align:left;background:rgba(38,11,15,.6);border-radius:16px;padding:11px 14px}.rw b{grid-row:span 2;align-self:center;font-size:16px}.rw span{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rw small{color:var(--mut);font-size:14px}
+#sebagai{font-size:26px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rekap{text-wrap:balance;margin-top:8px;font-size:15px;color:#ffe3a8;min-height:22px}
 @media(max-width:860px){
   .lob{grid-template-columns:1fr}.qrp{justify-content:center}
 }
@@ -155,7 +168,9 @@ a{color:var(--mut);text-decoration:none;font-weight:600;font-size:16px;display:i
 }
 @media(max-height:760px) and (min-width:861px){.opt p{min-height:22px}#qr{width:160px;height:160px}#qr img,#qr canvas{width:136px!important;height:136px!important}}
 @media(max-height:700px){#ppl{margin-top:6px}#turn{margin-top:8px;font-size:18px;padding:8px 20px}.pp{padding:5px 4px 6px}#phone button.ic{min-height:40px;width:40px}}
+@media(max-height:700px) and (orientation:portrait){#pwin .nm{font-size:min(11.2vw,44px)}}
 @media(max-height:480px) and (orientation:landscape){
+#pwin>div:last-child .why{display:none}
 #home,#nameBox{align-items:center;justify-content:center;padding-left:46%;gap:8px}#home::before,#nameBox::before{height:100%;background:linear-gradient(90deg,transparent 30%,rgba(16,4,7,.80) 62%)}#home .ttl,#nameBox .ttl{font-size:44px!important}
   #phone .top{position:relative}#ppl{position:absolute;top:calc(var(--st) - 6px);left:50%;transform:translateX(-50%);width:min(44vw,400px);margin:0}#phone .st{position:absolute;right:58px}
   #turn{margin-top:14px;font-size:16px;padding:7px 18px}
@@ -179,6 +194,7 @@ a{color:var(--mut);text-decoration:none;font-weight:600;font-size:16px;display:i
     <button id="cont" class="go" hidden>Lanjutkan permainan</button>
     <button id="beTable" class="go">Buka meja baru</button>
     <div class="row2"><input id="codeIn" placeholder="Kode meja" aria-label="Kode meja" maxlength="5" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button id="goJoin" class="alt">Gabung</button></div>
+    <button id="akunBtn" class="alt">Masuk / Daftar</button>
     <a href="../">‹ PlayTogether</a>
   </div>
 </section>
@@ -208,8 +224,15 @@ a{color:var(--mut);text-decoration:none;font-weight:600;font-size:16px;display:i
   <p id="roomTxt"></p>
   <div class="col">
     <input id="nameIn" placeholder="Nama kamu" aria-label="Nama kamu" maxlength="14" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div id="sebagai" hidden></div>
     <button id="nameGo" class="go">Gabung ke meja</button>
+    <button id="akunJoin" class="alt">Masuk / Daftar</button>
   </div>
+</section>
+
+<section id="akun" class="scr" hidden>
+  <button id="akunX" class="alt">‹ Kembali</button>
+  <div id="akunIsi"></div>
 </section>
 
 <section id="phone" hidden>
@@ -271,7 +294,7 @@ const E={lin:k=>k,out:k=>1-Math.pow(1-k,3),in:k=>k*k*k,io:k=>k<.5?4*k*k*k:1-Math
   back:k=>{const c=1.9;return 1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2)},
   bounce:k=>{const n=7.5625,d=2.75;return k<1/d?n*k*k:k<2/d?n*(k-=1.5/d)*k+.75:k<2.5/d?n*(k-=2.25/d)*k+.9375:n*(k-=2.625/d)*k+.984375}};
 
-const BUILD='3';
+const BUILD='4';
 if(![].at)Array.prototype.at=function(i){return this[i<0?this.length+i:i]};
 /* ===== BENTUK 3D ===== */
 /* Setiap bentuk: v = [x,y,z, nx,ny,nz, u,w] berulang, i = indeks. u = nomor bahan atau koordinat serat */
@@ -765,7 +788,9 @@ function confetti(list,t,p,n,dir,sp,spread){for(let i=0;i<n;i++){const c=CONF[i%
 function dust(list,t,p,n,pow,c){for(let i=0;i<n;i++){const a=i/n*6.283+Math.random()*.6,v=(1.6+Math.random()*2.4)*pow;list.push(p[0],p[1],p[2],t+.0001,Math.cos(a)*v,Math.sin(a)*v,.5+Math.random()*1.2*pow,.16+.26*Math.random()*pow,c[0],c[1],c[2],.45+.35*Math.random())}}
 const purge=(l,t,life)=>{for(let i=l.length-12;i>=0;i-=12)if(t-l[i+3]>life)l.splice(i,12)};
 /* kamera beranda: dua kartu besar selalu utuh di atas tulisan, atau di kiri bila HP direbahkan */
-const duoCam=(w,h,near)=>{const t=2*Math.tan(.31);if(w>h&&h<=480)return{yaw:0,pit:.30,dist:Math.max(9.6,4.5/(w*.42/h)/t),fov:.62,at:[0,0,1.5],sx:-.50,sy:0};return{yaw:0,pit:.30,dist:Math.max(near,5.0/(w/h)/t),fov:.62,at:[0,0,1.62],sx:0,sy:w<h*1.05?.40:.46}};
+const duoCam=(w,h,near)=>{const t=2*Math.tan(.31);if(w>h&&h<=480)return{yaw:0,pit:.30,dist:Math.max(9.6,4.5/(w*.42/h)/t),fov:.62,at:[0,0,1.5],sx:-.50,sy:0};
+  const e=[...document.querySelectorAll('.ttl')].find(x=>x.offsetParent),y=e?clamp(e.getBoundingClientRect().top/h,.22,.8):.6; // ruang kosong di atas judul
+  return{yaw:0,pit:.30,dist:Math.max(near,5.0/(w/h)/t,4.15/y/t),fov:.62,at:[0,0,1.62],sx:0,sy:Math.max(w<h*1.05?.40:.46,1-y)}};
 /* kamera yang bergerak halus */
 class Cam{
   constructor(S){this.S=S;this.c=null;this.g=null;this.k=4;this.sh=0;this.u={yaw:0,pit:0,z:1}}
@@ -1050,6 +1075,98 @@ const unlock=async(key,o)=>JSON.parse(TD.decode(await crypto.subtle.decrypt({nam
 function once(){const q=[],h=new Set;return n=>{if(h.has(n))return false;h.add(n);q.push(n);if(q.length>400)h.delete(q.shift());return true}}
 const topicOf=c=>'playtogether/domino/v2/'+c;
 
+/* ===== AKUN DAN RIWAYAT (Firebase, langsung lewat alamat resminya tanpa pustaka tambahan) ===== */
+const FB={key:'AIzaSyA9BU4DOJlGjqu8YJ_wsTqf-pZQHaQNb24',proj:'playtogether-rexyfer'};
+const F_AKUN='https://identitytoolkit.googleapis.com/v1',F_TOKEN='https://securetoken.googleapis.com/v1',F_DATA='https://firestore.googleapis.com/v1';
+const DOK='projects/'+FB.proj+'/databases/(default)/documents';
+let acc=null,tok=null;try{acc=JSON.parse(get('pt-akun'))}catch(e){}if(!acc||!acc.uid||!acc.rt)acc=null;
+const simpanAkun=()=>put('pt-akun',acc?JSON.stringify(acc):'');
+class Gagal extends Error{constructor(code,msg){super(msg||code);this.code=code}}
+async function kirim(url,opt){
+  let r,j={};const c=window.AbortController?new AbortController():null,t=setTimeout(()=>c&&c.abort(),15000);
+  try{r=await fetch(url,{...opt,signal:c?c.signal:undefined});j=await r.json().catch(()=>({}))}catch(e){throw new Gagal('NET')}finally{clearTimeout(t)}
+  if(!r.ok){const e=(Array.isArray(j)?j[0]:j).error||{},m=String(e.message||'');throw new Gagal(url.startsWith(F_DATA)?'D'+r.status:m.split(/[ :]/)[0]||'H'+r.status,m)}
+  return j}
+const minta=(jalan,isi)=>kirim(F_AKUN+'/accounts:'+jalan+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Locale':'id'},body:JSON.stringify(isi)});
+let segar=null;
+function token(){ // tanda masuk berlaku 1 jam, lalu diperbarui sendiri
+  if(!acc)return Promise.reject(new Gagal('KELUAR'));
+  if(tok&&tok.uid===acc.uid&&tok.exp>Date.now()+6e4)return Promise.resolve(tok.id);
+  const a=acc;return segar||(segar=kirim(F_TOKEN+'/token?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.rt)}).then(j=>{
+    if(acc!==a)throw new Gagal('KELUAR');tok={id:j.id_token,uid:a.uid,exp:Date.now()+j.expires_in*1e3};acc.rt=j.refresh_token;simpanAkun();return tok.id},
+    e=>{if(/^(TOKEN_EXPIRED|USER_DISABLED|USER_NOT_FOUND|INVALID_REFRESH_TOKEN|INVALID_GRANT_TYPE)$/.test(e.code)&&acc===a)keluar();throw e}).finally(()=>{segar=null}))}
+async function data(jalan,isi){const id=await token();return kirim(F_DATA+'/'+DOK+jalan,{method:isi?'POST':'GET',headers:{Authorization:'Bearer '+id,...(isi?{'Content-Type':'application/json'}:{})},body:isi?JSON.stringify(isi):undefined})}
+const teks=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,{stringValue:v}]));
+const tulis=(jalan,isi,baru)=>data(':commit',{writes:[{update:{name:DOK+jalan,fields:teks(isi)},...(baru?{currentDocument:{exists:false},updateTransforms:[{fieldPath:'waktu',setToServerValue:'REQUEST_TIME'}]}:{})}]});
+const pakai=(j,email)=>{acc={uid:j.localId,rt:j.refreshToken,email,nama:''};tok={id:j.idToken,uid:j.localId,exp:Date.now()+j.expiresIn*1e3}};
+async function daftar(nama,email,pw){pakai(await minta('signUp',{email,password:pw,returnSecureToken:true}),email);acc.nama=nama;acc.baru=true;simpanAkun();await profil()}
+async function masuk(email,pw){pakai(await minta('signInWithPassword',{email,password:pw,returnSecureToken:true}),email);acc.nama=email.split('@')[0].slice(0,14);simpanAkun();await profil()}
+async function profil(){ // nama disimpan di server supaya sama di semua perangkat
+  if(acc.baru){await tulis('/pemain/'+acc.uid,{nama:acc.nama});delete acc.baru;return simpanAkun()}
+  try{acc.nama=(await data('/pemain/'+acc.uid)).fields.nama.stringValue;simpanAkun()}
+  catch(e){if(e.code!=='D404'||/does not exist/i.test(e.message))throw e;await tulis('/pemain/'+acc.uid,{nama:acc.nama})}}
+async function gantiNama(n){await tulis('/pemain/'+acc.uid,{nama:n});acc.nama=n;simpanAkun()}
+function keluar(){acc=null;tok=null;simpanAkun();if(!$('akun').hidden)layarAkun();segarkan()}
+const PESAN={NET:'Tidak bisa terhubung. Periksa internet, lalu coba lagi.',EMAIL_EXISTS:'Email ini sudah punya akun. Pilih Masuk.',INVALID_EMAIL:'Penulisan emailnya belum benar.',MISSING_EMAIL:'Isi emailnya dulu.',WEAK_PASSWORD:'Password minimal 6 huruf atau angka.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Password ini terlalu lemah.',INVALID_LOGIN_CREDENTIALS:'Email atau password salah.',INVALID_PASSWORD:'Email atau password salah.',EMAIL_NOT_FOUND:'Email atau password salah.',USER_DISABLED:'Akun ini dinonaktifkan.',TOO_MANY_ATTEMPTS_TRY_LATER:'Terlalu sering mencoba. Tunggu beberapa menit.',KELUAR:'Kamu sudah keluar. Masuk lagi, ya.',
+  OPERATION_NOT_ALLOWED:'Email/Password belum dinyalakan di Firebase (langkah B).',PASSWORD_LOGIN_DISABLED:'Email/Password belum dinyalakan di Firebase (langkah B).',CONFIGURATION_NOT_FOUND:'Authentication belum dinyalakan di Firebase (langkah B).',D403:'Aturan Firestore belum dipasang.',D404:'Firestore belum dibuat (langkah C).',D429:'Jatah gratis hari ini habis. Coba lagi besok.'};
+const pesan=e=>PESAN[e.code]||'Belum berhasil ('+(e.code||e.message)+').';
+
+/* rekap W/D/L */
+async function hitung(g){const n=await Promise.all(['W','D','L'].map(async h=>{const r=await data('/pemain/'+acc.uid+':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'riwayat'}],where:{fieldFilter:{field:{fieldPath:'kunci'},op:'EQUAL',value:{stringValue:g+'|'+h}}}},aggregations:[{alias:'n',count:{}}]}});return+r[0].result.aggregateFields.n.integerValue}));return{W:n[0],D:n[1],L:n[2]}}
+async function riwayat(){const r=await data('/pemain/'+acc.uid+':runQuery',{structuredQuery:{from:[{collectionId:'riwayat'}],orderBy:[{field:{fieldPath:'waktu'},direction:'DESCENDING'}],limit:30}});return r.filter(x=>x.document).map(x=>{const f=x.document.fields,o={waktu:f.waktu.timestampValue};for(const k of['game','mode','hasil','lawan'])o[k]=f[k]?f[k].stringValue:'';return o})}
+
+/* hasil hanya tersimpan bila HP pemain lain melaporkan hasil yang sama persis */
+const antri=()=>{try{return JSON.parse(get('pt-antri'))||[]}catch(e){return[]}},simpanAntri=a=>put('pt-antri',JSON.stringify(a.slice(-60)));
+const adaku=async j=>{try{await data(j);return true}catch(e){if(e.code==='D404')return false;throw e}};
+async function sekali(jalan,isi){try{await tulis(jalan,isi,true)}catch(e){if(!/^D4(00|03|09)$/.test(e.code)||!await adaku(jalan))throw e}}
+let kerja=false,catatT=0,catatK=0,kabar=()=>{};
+async function catat(){
+  clearTimeout(catatT);if(kerja||!acc)return;kerja=true;let sisa=false;const uid=acc.uid;
+  for(const q of antri().filter(q=>q.uid===uid)){
+    let ok=false;
+    try{
+      if(!q.lapor){await sekali('/cocok/'+q.id+'/lapor/'+uid,{isi:q.isi});q.lapor=true;simpanAntri(antri().map(x=>x.id===q.id&&x.uid===uid?q:x))}
+      const l=(await data('/cocok/'+q.id+'/lapor')).documents||[],s=l.find(d=>d.fields.isi.stringValue===q.isi&&!d.name.endsWith('/'+uid)&&q.isi.includes(d.name.split('/').pop()+':'));
+      if(s){await sekali('/pemain/'+uid+'/riwayat/'+q.id,{game:q.game,mode:q.mode,hasil:q.hasil,kunci:q.game+'|'+q.hasil,isi:q.isi,saksi:s.name.split('/').pop(),lawan:q.lawan});ok=true}
+      kabar(q.id,ok?'ok':'tunggu')
+    }catch(e){kabar(q.id,'gagal',pesan(e));if(!acc)break}
+    if(ok||Date.now()-q.t>2592e6)simpanAntri(antri().filter(x=>!(x.id===q.id&&x.uid===uid)));else sisa=true;
+  }
+  kerja=false;if(sisa&&acc)catatT=setTimeout(catat,catatK++<12?2500:30000);
+}
+function catatBaru(q){const a=antri();if(!a.some(x=>x.id===q.id&&x.uid===q.uid)){a.push({...q,t:Date.now()});simpanAntri(a)}catatK=0;catat()}
+addEventListener('online',()=>catat());
+
+/* layar akun */
+let akunDari='home',akunTab='masuk';
+function bukaAkun(dari){akunDari=dari;show('akun');layarAkun()}
+function tutupAkun(){segarkan();show(akunDari);if(act3&&act3.resize)act3.resize()}
+function layarAkun(){const B=$('akunIsi');acc?layarProfil(B):layarMasuk(B)}
+function layarMasuk(B,isi){
+  const D=akunTab==='daftar',f=mk('form','col'),sg=mk('div','seg'),in1=(n,ph,type,ac,max)=>{const i=mk('input');i.name=n;i.placeholder=ph;i.setAttribute('aria-label',ph);i.type=type;i.autocomplete=ac;i.maxLength=max;i.setAttribute('autocapitalize','none');i.spellcheck=false;f.append(i);return i};
+  [['masuk','Masuk'],['daftar','Daftar']].forEach(([k,l])=>{const b=btn(l,()=>{snd.tick();akunTab=k;layarMasuk(B,em.value)},k===akunTab?'on':'');b.type='button';b.setAttribute('aria-pressed',k===akunTab);sg.append(b)});f.append(sg);
+  const nm=D?in1('nama','Nama pemain','text','nickname',14):null;if(nm){nm.setAttribute('autocapitalize','words');nm.value=get('domino-nama')||''}
+  const em=in1('email','Email','email','username',120),pw=in1('password',D?'Password (minimal 6)':'Password','password',D?'new-password':'current-password',100);em.value=isi||'';
+  const er=mk('p','galat');er.setAttribute('role','alert');const go=mk('button','go',D?'Buat akun':'Masuk');go.type='submit';f.append(er,go);
+  if(!D){const l=btn('Lupa password?',async()=>{snd.tick();const e=em.value.trim();if(!e){er.textContent='Isi emailnya dulu, lalu tekan Lupa password.';return em.focus()}l.disabled=true;er.className='galat';try{await minta('sendOobCode',{requestType:'PASSWORD_RESET',email:e});er.className='galat baik';er.textContent='Kalau email ini punya akun, tautan ganti password sudah dikirim. Cek juga folder Spam.'}catch(x){er.textContent=x.code==='EMAIL_NOT_FOUND'?'Email ini belum punya akun.':pesan(x)}l.disabled=false},'link');l.type='button';f.append(l)}
+  f.onsubmit=async e=>{e.preventDefault();snd.unlock();snd.tick();const mail=em.value.trim(),n=nm&&nm.value.trim();er.className='galat';
+    if(D&&!n){er.textContent='Isi nama pemainnya dulu.';return nm.focus()}if(!mail){er.textContent=PESAN.MISSING_EMAIL;return em.focus()}if(pw.value.length<6){er.textContent=PESAN.WEAK_PASSWORD;return pw.focus()}
+    go.disabled=true;er.textContent='';go.textContent='Sebentar…';
+    try{D?await daftar(n,mail,pw.value):await masuk(mail,pw.value)}catch(x){if(!acc){er.textContent=pesan(x);go.disabled=false;go.textContent=D?'Buat akun':'Masuk';return}}
+    if(document.activeElement)document.activeElement.blur();segarkan();catat();akunDari==='nameBox'?tutupAkun():layarAkun()};
+  B.replaceChildren(mk('h1','',D?'Buat akun':'Masuk'),mk('p','','Dengan akun, hasil menang, seri, dan kalah tersimpan.'),f)}
+const NAMA_GAME={domino:'Domino',catur:'Catur',worldpoly:'Worldpoly'},HASIL={W:'Menang',D:'Seri',L:'Kalah'};
+function layarProfil(B){
+  const a=acc,wdl=mk('div','wdl'),kot=['W','D','L'].map(h=>{const e=mk('div','k'+h);const b=mk('b','','–');e.append(b,mk('span','',HASIL[h]));wdl.append(e);return b}),ps=mk('p','','Domino'),ls=mk('div','riw'),bs=mk('div','btns');
+  bs.append(btn('Ganti nama',()=>{snd.tick();const f=mk('form','row2'),i=mk('input'),s=mk('button','go','Simpan');i.value=a.nama;i.maxLength=14;i.setAttribute('aria-label','Nama pemain');f.append(i,s);f.onsubmit=async e=>{e.preventDefault();const n=i.value.trim();if(!n)return i.focus();s.disabled=true;try{await gantiNama(n);layarAkun()}catch(x){s.disabled=false;ps.textContent=pesan(x)}};bs.replaceWith(f);i.focus()},'alt'));
+  const k=btn('Keluar',()=>{},'alt');twice(k,'Keluar',keluar);bs.append(k);
+  B.replaceChildren(mk('h1','',a.nama),mk('p','surel',a.email),wdl,ps,ls,bs);
+  (async()=>{try{if(a.baru)await profil();const[h,r]=await Promise.all([hitung('domino'),riwayat()]);if(acc!==a)return;['W','D','L'].forEach((x,i)=>kot[i].textContent=h[x]);const n=h.W+h.D+h.L;ps.textContent=n?'Domino · '+n+' permainan · menang '+Math.round(h.W/n*100)+'%':'Domino · belum ada permainan yang tercatat';
+    ls.replaceChildren(...r.map(x=>{const e=mk('div','rw k'+x.hasil),t=new Date(x.waktu);e.append(mk('b','',HASIL[x.hasil]),mk('span','','lawan '+x.lawan),mk('small','',(NAMA_GAME[x.game]||x.game)+' '+x.mode+' · '+t.toLocaleDateString('id-ID',{day:'numeric',month:'short'})+' '+t.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})));return e}))
+  }catch(e){if(acc===a){ps.textContent=pesan(e);ps.className='galat'}}})()}
+/* tombol akun di beranda dan di layar gabung */
+function segarkan(){$('akunBtn').textContent=acc?'Profil '+acc.nama:'Masuk / Daftar';$('akunJoin').textContent=acc?'Profil':'Masuk / Daftar';$('nameIn').hidden=!!acc;$('nameGo').textContent=acc?'Gabung ke meja':'Gabung sebagai tamu';$('sebagai').hidden=!acc;$('sebagai').textContent=acc?acc.nama:'';if(acc)$('nameIn').value=acc.nama;else $('nameIn').value=get('domino-nama')||''}
+
 /* ===== ATURAN MAIN ===== */
 let G,conns={},timer=0,T=null;
 const same=(a,b)=>a[0]===b[0]&&a[1]===b[1], sum=h=>h.reduce((s,t)=>s+t[0]+t[1],0);
@@ -1067,7 +1184,13 @@ const can=i=>G.players[i].hand.some(t=>sides(t).length);
 /* keadaan yang dibaca meja 3D */
 function view(){
   G.per=perHand();G.players.forEach((p,i)=>{p.off=!p.bot&&!conns[p.key];p.val=hans()?p.batu:G.target&&G.scores?G.scores[unit(i)]:team()?'AB'[i%2]:null});return G}
-function newMatch(){G.scores=units().map(()=>0);G.players.forEach(p=>p.batu=hans()?5:0);G.round=0;G.starter=null;newRound()}
+function newMatch(){G.scores=units().map(()=>0);G.players.forEach(p=>p.batu=hans()?5:0);G.round=0;G.starter=null;
+  G.rk=siapCatat()?{id:Date.now().toString(36)+newCode()+newCode(),uid:G.players.map(p=>p.uid)}:null;newRound()}
+/* hasil hanya dicatat bila semua pemain orang dan masing-masing punya akun sendiri */
+const siapCatat=()=>G.players.every(p=>!p.bot&&p.uid)&&new Set(G.players.map(p=>p.uid)).size===G.players.length;
+const hasilku=i=>{const r=G.result,w=r.win.includes(i);return r.seri||r.win.length===G.players.length?'D':w?'W':!hans()||r.lose.includes(i)?'L':'D'};
+const susunan=()=>G.players.map((_,i)=>G.rk.uid[i]+':'+hasilku(i)).join(',');
+
 function newRound(){
   const d=[];for(let a=0;a<7;a++)for(let b=a;b<7;b++)d.push([a,b]);
   for(let i=d.length-1;i>0;i--){const j=rnd(i+1);[d[i],d[j]]=[d[j],d[i]]}
@@ -1123,7 +1246,7 @@ function finish(win,blocked){
     if(u!=null)G.scores[u]++;
     const done=u!=null&&(!G.target||G.scores[u]>=G.target);
     G.phase=done?'match':'round';
-    G.result={k:G.phase,win:u==null?[]:members(u),lose:[],why,sums};
+    G.result={k:G.phase,win:u==null?[]:members(u),lose:[],why,sums,seri:u==null&&!G.target};
     T.points(view());
   }
   showResult();step();
@@ -1192,7 +1315,7 @@ function onHost(c,m){
       if(G.phase!=='lobby'||G.players.length>=maxP())return c.send({t:'no',why:G.phase!=='lobby'?'Permainan sudah berjalan. Tunggu sampai selesai.':'Meja sudah penuh.'});
       p={key:m.key,hand:[],c:freeColor()};G.players.push(p);snd.turn();
     }
-    p.name=String(m.name||'Pemain').slice(0,14);
+    p.name=String(m.name||'Pemain').slice(0,14);p.uid=typeof m.uid==='string'&&/^[\w-]{6,128}$/.test(m.uid)?m.uid:null;
     const old=conns[p.key];c.key=p.key;conns[p.key]=c;if(old&&old!==c){old.send({t:'no',why:'Permainan dilanjutkan di layar lain.'});old.out.then(()=>old.close())}
     if(p.bot){p.bot=false;return step()}
     sync();
@@ -1213,7 +1336,7 @@ function tell(p,i){
     pl:G.players.map((q,j)=>({n:q.name,c:(team()?TC[j%2]:PC[q.c]).h,k:q.hand.length,v:q.val,on:q.bot||!!conns[q.key]})),
     goal:G.phase==='lobby'?'':hans()?(G.target?'Ronde '+G.round+' dari '+G.target:'Ronde '+G.round):G.target?'Ronde '+G.round+' · sampai '+G.target+' poin':'Klasik',
     wait:Math.round(T.wait()),deal:G.dealAt?Math.max(0,G.dealAt-Date.now()):0,
-    res:r?{k:r.k,win:r.win,lose:r.lose,why:r.why,in:Math.max(0,Math.round((resAt||0)-performance.now()))}:null});
+    res:r?{k:r.k,win:r.win,lose:r.lose,why:r.why,in:Math.max(0,Math.round((resAt||0)-performance.now())),rk:r.k==='match'||r.seri?G.rk?{id:G.rk.id,uid:G.rk.uid[i],isi:susunan(),h:hasilku(i)}:0:undefined}:null});
 }
 function sync(){view();G.time=Date.now();put('domino-meja',JSON.stringify(G));G.players.forEach(tell);G.phase==='lobby'?drawLobby():drawGame()}
 
@@ -1231,7 +1354,7 @@ function drawLobby(){
   L.replaceChildren(...Array.from({length:m},(_,i)=>{
     const p=G.players[i],e=mk('div','ls'+(p?'':' none')+(i===pick?' pick':'')),sp=mk('div','spot'),c=p?(team()?TC[i%2]:PC[p.c]).h:'';
     e.append(sp);if(p){e.style.setProperty('--c',c);slots[i]=()=>{const r=sp.getBoundingClientRect();return{x:r.left+r.width/2,y:r.bottom,w:r.width,h:r.height}}}
-    const nm=mk('b','',p?p.name:'Kursi '+(i+1));e.append(nm,mk('small',p&&!p.bot&&!conns[p.key]?'off':'',(team()?'Tim '+'AB'[i%2]+(p?' · ':''):'')+(p?p.bot?'Komputer':conns[p.key]?'Siap':'Terputus':team()?'':'Kosong')));
+    const nm=mk('b','',p?p.name:'Kursi '+(i+1));e.append(nm,mk('small',p&&!p.bot&&!conns[p.key]?'off':'',(team()?'Tim '+'AB'[i%2]+(p?' · ':''):'')+(p?p.bot?'Komputer':conns[p.key]?p.uid?'Siap · akun':'Siap · tamu':'Terputus':team()?'':'Kosong')));
     const bs=mk('div','sb');
     if(p)bs.append(btn(pick<0?'Pindah':i===pick?'Batal':'Tukar',()=>{snd.tick();if(pick<0)pick=i;else if(pick===i)pick=-1;else{const a=G.players;[a[i],a[pick]]=[a[pick],a[i]];pick=-1}sync()},'alt'),
       btn('Keluarkan',()=>{snd.tick();const c=conns[p.key];G.players.splice(i,1);pick=-1;if(c){c.send({t:'no',why:'Kamu dikeluarkan dari meja.'});delete conns[p.key]}sync()},'alt'));
@@ -1239,7 +1362,7 @@ function drawLobby(){
     e.append(bs);return e}));
   T.lobby(view(),slots);
   const n=G.players.length,ok=n>=minP()&&n<=maxP();$('start').disabled=!ok;
-  $('lhint').textContent=pick>=0?'Tekan Tukar di pemain yang mau ditukar kursinya.':n>maxP()?'Mode ini paling banyak '+maxP()+' pemain. Keluarkan '+(n-maxP())+' pemain dulu.':ok?'Semua siap. Tekan Mulai.':hans()?'Hansip perlu tepat 5 pemain, kurang '+(5-n)+'.':team()?'2 vs 2 perlu 4 pemain, kurang '+(4-n)+'.':'Perlu 2 sampai 4 pemain.';
+  $('lhint').textContent=pick>=0?'Tekan Tukar di pemain yang mau ditukar kursinya.':n>maxP()?'Mode ini paling banyak '+maxP()+' pemain. Keluarkan '+(n-maxP())+' pemain dulu.':ok?'Semua siap. '+(siapCatat()?'Hasilnya dicatat ke akun.':'Hasilnya tidak dicatat, karena '+(G.players.some(p=>p.bot)?'ada komputer.':G.players.some(p=>!p.uid)?'ada tamu tanpa akun.':'ada akun yang dipakai dua kali.')):hans()?'Hansip perlu tepat 5 pemain, kurang '+(5-n)+'.':team()?'2 vs 2 perlu 4 pemain, kurang '+(4-n)+'.':'Perlu 2 sampai 4 pemain.';
 }
 
 /* tampilan saat bermain */
@@ -1249,7 +1372,7 @@ function drawGame(){
   show('game');T.status(G);
   $('info').textContent=({solo:'Solo',team:'2 vs 2',hansip:'Hansip'})[G.mode]+' · '+(hans()?'Ronde '+G.round+(G.target?' dari '+G.target:''):G.target?'Ronde '+G.round+' · sampai '+G.target+' poin':'Klasik');
   const off=G.phase==='play'?G.players.map((p,i)=>[p,i]).filter(([p])=>!p.bot&&!conns[p.key]):[];
-  $('offs').replaceChildren(...off.map(([p])=>{const e=mk('div','of');e.append(mk('span','',p.name+' terputus'),btn('Ganti komputer',()=>{p.bot=true;step()}));return e}));
+  $('offs').replaceChildren(...off.map(([p])=>{const e=mk('div','of');e.append(mk('span','',p.name+' terputus'),btn('Ganti komputer',()=>{p.bot=true;G.rk=null;step()}));return e}));
 }
 /* hasil ronde dan perayaan juara */
 let resAt=0,resTs=[];
@@ -1275,8 +1398,8 @@ function showResult(now){
     const t1=d+150*SPEED;resAt=performance.now()+t1;
     later(t1,()=>{
       if(!now&&r.win.length)r.win.forEach(i=>T.cheer(i));if(!now)r.win.length?snd.turn():snd.bad();
-      const c=mk('div','card');const h=mk('h2','',r.win.length?names(r.win)+(hans()?' menang ronde ini':' dapat 1 poin'):'Seri, ronde diulang');
-      const bs=mk('div','btns');bs.append(btn(r.win.length?'Ronde berikutnya':'Main ulang',()=>{snd.tick();newRound()},'go'));
+      const c=mk('div','card');const h=mk('h2','',r.win.length?names(r.win)+(hans()?' menang ronde ini':' dapat 1 poin'):r.seri?'Seri!':'Seri, ronde diulang');
+      const bs=mk('div','btns');bs.append(btn(r.seri?'Main lagi':r.win.length?'Ronde berikutnya':'Main ulang',()=>{snd.tick();r.seri?newMatch():newRound()},'go'));
       c.append(h,mk('p','why',r.why));if(G.target||hans())c.append(board(r));c.append(bs);W.replaceChildren(c);W.className='round';W.hidden=false});
   }
 }
@@ -1435,7 +1558,7 @@ let room,pc={open:false},pnet,pkeys,ppub,hostKey,skey,cid=rid(),since=0,last=0,n
 let key=get('domino-key');if(!key){key=Array.from({length:4},()=>rnd(4294967295).toString(36)).join('');put('domino-key',key)}
 function joinPhone(){
   name=$('nameIn').value.trim();if(!name)return $('nameIn').focus();$('nameIn').blur();
-  put('domino-nama',name);sput('domino-ikut',room);$('app').className='hp';show('phone');$('me').textContent=name;$('turn').textContent='Menyambung ke meja…';awake();H.wait('#d9c6b0');connect();
+  if(!acc)put('domino-nama',name);sput('domino-ikut',room);$('app').className='hp';show('phone');$('me').textContent=name;$('turn').textContent='Menyambung ke meja…';awake();H.wait('#d9c6b0');connect();
 }
 async function connect(){
   stat('pst','Menyambung');since=Date.now();
@@ -1448,7 +1571,7 @@ async function connect(){
     if(o.x){if(pc.open){lost();pc.join()}return}
     if(typeof o.k==='string')q=q.then(async()=>{
       if(pc.open&&o.k===hostKey)return;
-      skey=await share(pkeys,o.k);hostKey=o.k;pc.open=true;last=Date.now();pc.send({t:'hello',key,name,b:BUILD})}).catch(()=>{});
+      skey=await share(pkeys,o.k);hostKey=o.k;pc.open=true;last=Date.now();pc.send({t:'hello',key,name,uid:acc?acc.uid:undefined,b:BUILD})}).catch(()=>{});
     else if(typeof o.d==='string'&&typeof o.n==='string'&&first(o.n))q=q.then(async()=>onPhone(await unlock(skey,o))).catch(()=>{});
   },ok=>{if(ok&&!pc.open&&!blocked)pc.join()});
 }
@@ -1462,9 +1585,9 @@ function onPhone(m){
 }
 function newState(o){
   const me=M.pl[M.me];
-  if(M.phase==='lobby'){clearTimeout(resT);resKey='';$('pwin').hidden=true;H.wait(me.c);return drawPhone()}
+  if(M.phase==='lobby'){clearTimeout(resT);resKey='';rekap='';$('pwin').hidden=true;H.wait(me.c);return drawPhone()}
   const hand=M.hand.map(h=>h.t),id=M.phase==='play'?'r'+M.round:'x';
-  if(M.phase==='play'){clearTimeout(resT);resKey='';$('pwin').hidden=true;
+  if(M.phase==='play'){clearTimeout(resT);resKey='';rekap='';$('pwin').hidden=true;
     const fresh=!o||o.phase!=='play'||o.round!==M.round;
     if(fresh&&!M.ends){const d=Math.max(0,M.deal-900*SPEED);dealing=performance.now()+M.deal;H.deal(hand,d);setTimeout(()=>{dealing=0;drawPhone()},M.deal+60);H.sync({...M,mine:false})}
     else if(!o||(H.scene!=='play'&&!H.flat))H.snap(hand,M.ends);
@@ -1474,13 +1597,25 @@ function newState(o){
   if(M.res){const k=M.phase+M.round+M.res.win+M.res.lose;if(k!==resKey){resKey=k;clearTimeout(resT);resT=setTimeout(()=>showRes(k),M.res.in)}}
   drawPhone();
 }
+/* simpan hasil ke akun dan tampilkan rekapnya di layar hasil */
+let rekap='';
+const tulisRekap=t=>{rekap=t;const e=$('pwin').querySelector('.rekap');if(e)e.textContent=t;if(M&&M.res&&M.res.k==='round')$('hint').textContent=t};
+function simpanHasil(r){
+  const rk=r.rk;rekap='';if(rk===undefined)return;
+  if(!rk||!acc||rk.uid!==acc.uid)return tulisRekap(acc?'Tidak dicatat, karena ada tamu atau komputer.':'');
+  tulisRekap('Menyimpan hasil…');
+  kabar=(id,s,e)=>{if(id!==rk.id||!M||!M.res)return;if(s!=='ok')return tulisRekap(s==='tunggu'?'Menunggu HP pemain lain…':e+' Dicoba lagi otomatis.');
+    tulisRekap('Hasil tersimpan');hitung('domino').then(h=>{if(M&&M.res&&M.res.rk&&M.res.rk.id===id)tulisRekap('Tersimpan · Menang '+h.W+' · Seri '+h.D+' · Kalah '+h.L)}).catch(()=>{})};
+  catatBaru({id:rk.id,uid:acc.uid,isi:rk.isi,hasil:rk.h,game:'domino',mode:({solo:'Solo',team:'2 vs 2',hansip:'Hansip'})[M.mode],lawan:M.pl.filter((_,i)=>i!==M.me&&!(M.mode==='team'&&i%2===M.me%2)).map(p=>p.n).join(', ')});
+}
 function showRes(k){
   if(!M||!M.res||k!==resKey)return;const r=M.res,win=r.win.includes(M.me),hs=r.lose.includes(M.me),nm=l=>{const a=l.map(i=>i===M.me?'Kamu':M.pl[i].n);return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' & '+a.at(-1)};
-  const P=$('pwin');P.className=hs?'hs':win?'win':'lose';
+  const P=$('pwin');P.className=hs?'hs':win?'win':'lose';P.replaceChildren();simpanHasil(r);
   if(r.k==='match'){
     H.win({win:r.win.map(i=>M.pl[i].c),me:win?'win':hs?'hs':'lose',c:M.pl[M.me].c});
     const h=mk('h2','nm'),t=win?'Kamu menang!':hs?'Jadi Hansip!':nm(r.win)+' menang';t.split(' ').forEach((w,j)=>{if(j)h.append(' ');const g=mk('span','');g.style.animationDelay=(.3+j*.12)+'s';g.textContent=w;h.append(g)});
-    const a=mk('div','');a.append(mk('p','sel',win?'Selamat':hs?'Aduh':'Permainan selesai'),h,mk('p','why',hs?'Batumu paling banyak. '+r.why:r.why));P.replaceChildren(a,mk('p','why',win?'Kamu juaranya!':'Tetap semangat, main lagi yuk.'));P.hidden=false;
+    const a=mk('div','');a.append(mk('p','sel',win?'Selamat':hs?'Aduh':'Permainan selesai'),h,mk('p','why',hs?'Batumu paling banyak. '+r.why:r.why));const bw=mk('div','');bw.append(mk('p','why',win?'Kamu juaranya!':'Tetap semangat, main lagi yuk.'),mk('p','rekap',rekap));
+    P.replaceChildren(a,bw);P.hidden=false;
   }else{H.round(win);if(!win&&r.win.length)snd.sad()}
   drawPhone(true);
 }
@@ -1490,9 +1625,9 @@ function drawPhone(res){
   $('mec').style.setProperty('--c',me.c);if(up)stat('pst',M.phase==='lobby'?'Meja '+room:M.goal,'ok');
   $('ppl').replaceChildren(...M.pl.map((p,i)=>{const e=mk('div','pp'+(i===M.turn&&!deal?' on':'')+(p.on?'':' off'));e.style.setProperty('--c',p.c);const q=mk('div','q');q.append(mk('i',M.phase==='lobby'?'dot':''));if(M.phase!=='lobby')q.append(mk('b','',String(p.k)));if(p.v!=null)q.append(mk('em',M.mode==='hansip'?'batu':'',String(p.v)));e.append(mk('span','',i===M.me?'Kamu':p.n.replace('Komputer','Komp')),q);return e}));
   T.className=M.mine&&any&&!deal?'me':'';
-  T.textContent=M.phase==='lobby'?'Menunggu meja memulai':M.res?(M.res.k==='round'&&res!==undefined?(M.res.win.length?(M.res.win.includes(M.me)?'Kamu menang ronde ini':M.res.win.map(i=>M.pl[i].n).join(' & ')+' menang ronde ini'):'Seri'):'Ronde selesai'):deal?'Mengocok kartu…':M.mine?(any?'Giliranmu!':'Tidak ada yang cocok, lewat'):M.turn===M.me?'Kartu dilempar!':'Giliran '+M.pl[M.turn].n;
+  T.textContent=M.phase==='lobby'?'Menunggu meja memulai':M.res?(M.res.k==='round'&&res!==undefined?(M.res.win.length?(M.res.win.includes(M.me)?'Kamu menang ronde ini':M.res.win.map(i=>M.pl[i].n).join(' & ')+' menang ronde ini'):M.res.rk===undefined?'Seri, ronde diulang':'Seri!'):'Ronde selesai'):deal?'Mengocok kartu…':M.mine?(any?'Giliranmu!':'Tidak ada yang cocok, lewat'):M.turn===M.me?'Kartu dilempar!':'Giliran '+M.pl[M.turn].n;
   T.hidden=M.res&&M.res.k==='match'&&!$('pwin').hidden;$('ppl').hidden=T.hidden;
-  $('hint').textContent=M.phase==='lobby'?'Meja '+room+' · '+M.pl.length+' pemain':M.res?(M.res.k==='round'?'Lanjutkan dari iPad':''):deal?'':M.mine&&any&&!sel?(M.must?'Buka dengan kartu yang menyala':tip>2?'':'Lempar kartu ke atas, atau ketuk untuk memilih'):'';
+  $('hint').textContent=M.phase==='lobby'?'Meja '+room+' · '+M.pl.length+' pemain':M.res?(M.res.k==='round'?rekap||'Lanjutkan dari iPad':''):deal?'':M.mine&&any&&!sel?(M.must?'Buka dengan kartu yang menyala':tip>2?'':'Lempar kartu ke atas, atau ketuk untuk memilih'):'';
   const A=$('act');A.replaceChildren();
   if(sel&&M.mine&&!M.res){const v=sel,go=s=>()=>{tip++;H.throw(v,s,.6,s==='L'?-.3:.3)},e=M.ends;
     if(v.sides.length>1)A.append(btn('‹ Kiri ('+(e.n===1?e.l[0]:e.l[0])+')',go('L'),'go'),btn('Kanan ('+e.r[1]+') ›',go('R'),'go'));else A.append(btn('Lempar ke meja',go(v.sides[0]),'go'));
@@ -1511,7 +1646,7 @@ setInterval(()=>{
 },3000);
 
 /* ===== MULAI ===== */
-const show=id=>['home','lobby','game','nameBox','phone'].forEach(x=>$(x).hidden=x!==id);
+const show=id=>['home','lobby','game','nameBox','phone','akun'].forEach(x=>$(x).hidden=x!==id);
 function stat(id,txt,cls){$(id).textContent=txt;$(id).className='st '+(cls||'')}
 let wl=null;async function awake(){try{wl=await navigator.wakeLock.request('screen')}catch(e){}}
 function twice(b,label,f){let s=0;b.onclick=()=>{snd.tick();if(s){clearTimeout(s);s=0;b.textContent=label;return f()}b.textContent='Yakin?';s=setTimeout(()=>{s=0;b.textContent=label},2600)}}
@@ -1556,6 +1691,7 @@ $('cont').onclick=()=>{snd.unlock();snd.tick();openTable(saved())};
 $('goJoin').onclick=()=>{const c=$('codeIn').value.trim().toUpperCase();if(c.length===5)location.hash=c;else $('codeIn').focus()};
 $('codeIn').onkeydown=e=>{if(e.key==='Enter')$('goJoin').click()};
 $('nameGo').onclick=()=>{snd.unlock();snd.tick();joinPhone()};$('nameIn').onkeydown=e=>{if(e.key==='Enter')joinPhone()};
+$('akunBtn').onclick=()=>{snd.tick();bukaAkun('home')};$('akunJoin').onclick=()=>{snd.tick();bukaAkun('nameBox')};$('akunX').onclick=()=>{snd.tick();tutupAkun()};
 $('start').onclick=()=>{snd.tick();newMatch()};
 twice($('quit'),'Tutup meja',()=>{put('domino-meja','');sput('domino-peran','');location.replace(location.pathname)});
 twice($('end'),'Akhiri',toLobby);
@@ -1564,14 +1700,15 @@ room=location.hash.slice(1).toUpperCase();
 if(/^[A-Z0-9]{5}$/.test(room)){
   document.title='Domino · '+room;if(stage)size0();
   H=act3=stage?makeHand(stage,handOn):makeFlat(handOn);if(!stage)$('gl').hidden=true;
-  show('nameBox');$('roomTxt').textContent='Meja '+room;$('nameIn').value=get('domino-nama')||'';size();H.join();
+  show('nameBox');$('roomTxt').textContent='Meja '+room;segarkan();size();H.join();
   if(sget('domino-ikut')===room&&$('nameIn').value)joinPhone();
 }else{
-  if(stage){size0();T=act3=makeTable(stage)}
+  segarkan();if(stage){size0();T=act3=makeTable(stage)}
   const s=saved();
   if(stage&&s&&sget('domino-peran')==='meja'){startHost(s)}else{show('home');$('cont').hidden=!(s&&s.players.length);if(!$('cont').hidden)$('beTable').className='alt';if(T)T.home();else $('gl').hidden=true}
   size();
 }
+if(acc){catat();profil().then(segarkan).catch(()=>{})}
 requestAnimationFrame(loop);
 </script>
 </body>
