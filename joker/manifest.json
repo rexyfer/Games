@@ -1,0 +1,11 @@
+{
+  "name": "Joker",
+  "short_name": "Joker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#04181b",
+  "theme_color": "#04181b",
+  "icons": [
+    { "src": "joker-icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
