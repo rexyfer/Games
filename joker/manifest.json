@@ -3,8 +3,8 @@
   "short_name": "Joker",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#04181b",
-  "theme_color": "#04181b",
+  "background_color": "#0d0320",
+  "theme_color": "#0d0320",
   "icons": [
     { "src": "joker-icon.png", "sizes": "512x512", "type": "image/png" }
   ]
