@@ -1,0 +1,14 @@
+{
+  "name": "Ular Tangga",
+  "short_name": "Ular Tangga",
+  "description": "Ular Tangga 3D untuk 2 sampai 6 pemain",
+  "lang": "id",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#2a86dc",
+  "theme_color": "#2a86dc",
+  "icons": [
+    { "src": "ular-tangga-icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
