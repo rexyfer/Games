@@ -1,0 +1,31 @@
+{
+ "id": "./",
+ "name": "Ludo",
+ "short_name": "Ludo",
+ "description": "Ludo luar angkasa dengan 30 hewan astronot",
+ "lang": "id",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "display_override": [
+  "fullscreen",
+  "standalone"
+ ],
+ "orientation": "any",
+ "background_color": "#1b1052",
+ "theme_color": "#1b1052",
+ "icons": [
+  {
+   "src": "ikon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "ikon.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
