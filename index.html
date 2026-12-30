@@ -63,6 +63,16 @@ h1{
   .slot{border-radius:30px}
   .nama{font-size:17px;min-height:60px}
 }
+/* Kalau gamenya sudah tiga baris: ukurannya dipas supaya semua terlihat di iPad tanpa digeser */
+@media (min-width:700px){
+  .tiga{--lebar:min(100vw - 32px,720px,max(288px,84svh - 236px));padding-top:calc(env(safe-area-inset-top) + 22px);padding-bottom:calc(env(safe-area-inset-bottom) + 20px)}
+  .tiga .lambang{width:clamp(60px,10svh,118px);margin-bottom:10px}
+  .tiga h1{font-size:clamp(32px,5.2svh,58px)}
+  .tiga .slogan{font-size:17px;margin:4px 0 22px}
+  .tiga .daftar{gap:14px}
+  .tiga .slot{border-radius:24px}
+  .tiga .nama{font-size:15px;min-height:44px;padding:6px 8px 7px}
+}
 @media (prefers-reduced-motion:reduce){.slot{transition:none}}
 </style>
 </head>
@@ -79,7 +89,7 @@ h1{
    Nama dan logo dibaca otomatis dari file manifest dan logo
    di folder game tersebut.
    ===================================================== */
-const GAME = ['worldpoly', 'catur', 'domino', 'joker', 'satu', 'ular-tangga'];
+const GAME = ['worldpoly', 'catur', 'domino', 'joker', 'satu', 'ular-tangga', 'ludo'];
 /* Logo yang diturunkan sedikit supaya alasnya sejajar dengan Worldpoly (dalam persen).
    Angka lebih besar = lebih turun. */
 const TURUN = { catur: 5.5, domino: 6.4, joker: 2.4, satu: 2.4 };
@@ -261,6 +271,7 @@ function periksa() {
 GAME.forEach(buatKartu);
 /* Isi baris sampai penuh: paling sedikit 2 baris, tiap baris 3 kotak */
 const JUMLAH = Math.max(6, Math.ceil(GAME.length / 3) * 3);
+document.body.classList.toggle('tiga', JUMLAH > 6);
 for (let i = GAME.length; i < JUMLAH; i++) buatKosong(i - GAME.length);
 periksa();
 document.addEventListener('visibilitychange', periksa);
