@@ -1,0 +1,14 @@
+{
+  "name": "Werewolf",
+  "short_name": "Werewolf",
+  "description": "Game tebak peran untuk 5 sampai 12 pemain",
+  "lang": "id",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1c1945",
+  "theme_color": "#1c1945",
+  "icons": [
+    { "src": "werewolf-icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
